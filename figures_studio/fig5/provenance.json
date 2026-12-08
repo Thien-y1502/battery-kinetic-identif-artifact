@@ -1,0 +1,28 @@
+{
+  "stem": "fig5",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T19:06:17.269519+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig5.pdf",
+      "sha256": "f6c29bc2a08843d6b79d379bce47609ff9789dac3cfae24498aef561676b751a"
+    },
+    "svg": {
+      "file": "fig5.svg",
+      "sha256": "08f66d29749d626eb10b0400a532506abcc7a173f22063439e2a23e583c824be"
+    },
+    "png": {
+      "file": "fig5.png",
+      "sha256": "cac71dc836c9df485b4bfcbc79a2e42c58975645e3639d3c3e4fb642902d8898"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "frozen_grid_25.csv",
+      "sha256": "27ab11397739bca173d3046c913dc9bae90a9656ecc6e14f144ba57026e43c0f"
+    }
+  ],
+  "notes": "Complete 25-point sensitivity grid sigma_min(S) and branch-admissible concentration excursion below c < 50."
+}

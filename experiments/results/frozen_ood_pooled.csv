@@ -1,0 +1,4 @@
+method,rmse_p0,rmse_p1,pooled_rmse
+Nonlinear V-T,0.037478,0.258197,0.184486
+Local-linear V-T,0.074086,0.249220,0.183847
+Voltage ridge,0.057901,0.428503,0.305751

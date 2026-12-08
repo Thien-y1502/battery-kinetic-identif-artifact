@@ -1,0 +1,94 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath,amssymb}
+\usepackage{mathptmx}
+\usetikzlibrary{positioning,calc,arrows.meta,fit}
+
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiInk}{HTML}{1B263B}
+\definecolor{oiSlate}{HTML}{4A5568}
+\definecolor{oiFillBlue}{HTML}{F0F7FC}
+\definecolor{oiFillGreen}{HTML}{F0FAF6}
+\definecolor{oiFillOrange}{HTML}{FFF8EC}
+\definecolor{oiFillPurple}{HTML}{FCF3F8}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\rmfamily\fontsize{9.5}{11.2}\selectfont,
+  node distance=0.85cm and 0.72cm,
+  pipe/.style={
+    draw=oiBlue, line width=1.05pt, rounded corners=3pt,
+    fill=oiFillBlue, text=oiInk, align=center,
+    minimum width=3.35cm, minimum height=1.55cm, inner sep=6pt
+  },
+  check/.style={
+    draw=oiGreen, line width=1.05pt, rounded corners=3pt,
+    fill=oiFillGreen, text=oiInk, align=center,
+    minimum width=3.75cm, minimum height=1.38cm, inner sep=6pt
+  },
+  inv/.style={
+    draw=oiOrange, line width=1.05pt, rounded corners=3pt,
+    fill=oiFillOrange, text=oiInk, align=center,
+    minimum width=3.75cm, minimum height=1.38cm, inner sep=6pt
+  },
+  edge/.style={->, line width=1.15pt, color=oiInk},
+  aux/.style={->, dashed, line width=1.05pt, color=oiGreen},
+  invedge/.style={->, line width=1.05pt, color=oiOrange},
+  tag/.style={
+    draw=oiSlate!55, fill=white, rounded corners=2pt,
+    font=\rmfamily\fontsize{9.5}{10.8}\selectfont, text=oiSlate,
+    inner xsep=5pt, inner ysep=2.5pt
+  }
+]
+
+% Main forward and sensitivity evaluation chain (4 nodes, left to right)
+\node[pipe] (param) {%
+  \textbf{1. Kinetic Field}\\[2pt]
+  Coefficients $p = (p_0, p_1)^\top$\\
+  $\beta(x; p) = \exp(p_0 + p_1(2x - 1))$};
+
+\node[pipe, right=of param] (bvp) {%
+  \textbf{2. Coupled Nonlinear BVP}\\[2pt]
+  Collocation solver for\\
+  $c(x) > 0$ and $\theta(x)$ on $[0, 1]$};
+
+\node[pipe, right=of bvp] (obs) {%
+  \textbf{3. Two-Channel Access}\\[2pt]
+  Terminal $V(p)$ \& interior $\theta(x_s; p)$\\
+  Sensitivity matrix $S \in \mathbb{R}^{2\times 2}$};
+
+\node[pipe, right=of obs] (cert) {%
+  \textbf{4. Branch Certificate}\\[2pt]
+  Rank$(S) = 2$, $\sigma_{\min}(S) > 0$,\\
+  residuals $\mathcal{F}, \mathcal{B}$, $c < (\gamma\lambda)^{-1}$};
+
+\draw[edge] (param.east) -- (bvp.west);
+\draw[edge] (bvp.east) -- (obs.west);
+\draw[edge] (obs.east) -- (cert.west);
+
+% Independent cross-checks aligned below cleanly via orthogonal connectors
+\node[check, below=1.45cm of bvp] (shoot) {%
+  \textbf{Independent Shooting Check}\\[2pt]
+  Max state discrepancy $4.45 \times 10^{-10}$\\
+  (numerical check, not new data)};
+
+\node[inv, below=1.45cm of obs] (affine) {%
+  \textbf{Affine State Invariant}\\[2pt]
+  $w(x) = \theta(x) + (\mathrm{Br}/\kappa)c(x)$\\
+  $w'' = 0$ diagnostic \& bound $c < 50$};
+
+\draw[aux] (shoot.north) -- node[tag, left=5pt, pos=0.52] {Grid match} (bvp.south);
+\draw[invedge] (affine.north) -- node[tag, right=5pt, pos=0.52] {Admissibility} (obs.south);
+\draw[invedge] (affine.east) -| (cert.south);
+
+\node[draw=oiBlue!55, dashed, line width=0.85pt, rounded corners=4pt,
+      inner xsep=10pt, inner ysep=10pt,
+      fit=(param)(bvp)(obs)(cert),
+      label={[font=\rmfamily\fontsize{9.5}{11}\selectfont, text=oiBlue]above:\textbf{Coupled Concentration--Thermal Certificate Pipeline ($25$-Point Grid and $40$-Case OOD Protocol)}}] {};
+
+\end{tikzpicture}
+\end{document}

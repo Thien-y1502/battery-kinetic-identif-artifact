@@ -1,0 +1,13 @@
+truth_setting,method,rmse_p0,rmse_p1,pooled_rmse
+0,Nonlinear V-T,0.02697,0.22321,0.15898
+0,Local-linear V-T,0.11152,0.18736,0.15417
+0,Voltage ridge,0.02041,0.47706,0.33764
+1,Nonlinear V-T,0.03047,0.28956,0.20588
+1,Local-linear V-T,0.05309,0.29009,0.20853
+1,Voltage ridge,0.03421,0.32241,0.22926
+2,Nonlinear V-T,0.03550,0.16698,0.12071
+2,Local-linear V-T,0.06786,0.20031,0.14955
+2,Voltage ridge,0.07650,0.37265,0.26900
+3,Nonlinear V-T,0.05198,0.32421,0.23218
+3,Local-linear V-T,0.04578,0.29844,0.21350
+3,Voltage ridge,0.07727,0.51387,0.36745

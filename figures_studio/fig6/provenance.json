@@ -1,0 +1,28 @@
+{
+  "stem": "fig6",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T19:06:18.016889+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig6.pdf",
+      "sha256": "3d742ef1313b32c9a1149721b7058a9a292372387c792388a06530a47f9c0bdf"
+    },
+    "svg": {
+      "file": "fig6.svg",
+      "sha256": "ef859b8ed46fbf199965564c455af9a267f8929cfd3491a163f35fff9fec2385"
+    },
+    "png": {
+      "file": "fig6.png",
+      "sha256": "7a13c471a0ec1fc4a3532251624d13eb419948dc6f5957f091818e20ae3dc068"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "frozen_ood_by_truth.csv",
+      "sha256": "5a5eb11cc15f89f8240a165da12ce720f994b8e23a78bd6240d47a3a58a34164"
+    }
+  ],
+  "notes": "Disaggregated OOD parameter recovery across the 4 held-out truth settings (10 noise seeds each)."
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Branch-Constrained Local Identifiability of a Spatial Kinetic Field in a Nonlinear Battery Boundary-Value Model: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
+  "description": "Reproducibility CSV ledgers and publication-grade V2 figures for local sensitivity rank, branch admissibility, and OOD battery kinetic recovery.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "battery-kinetics",
+    "local-identifiability",
+    "sensitivity-rank",
+    "branch-certificate"
+  ],
+  "creators": [
+    {
+      "name": "Nguyen, Minh Tuan",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    },
+    {
+      "name": "Bui, Phi Hung",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    }
+  ]
+}

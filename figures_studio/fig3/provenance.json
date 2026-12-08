@@ -1,0 +1,28 @@
+{
+  "stem": "fig3",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T19:06:16.206950+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig3.pdf",
+      "sha256": "12a3d797bf0a1f04c8dbb0ddc3d08ec4c9fa86d841422d63cefecfd9a3af5164"
+    },
+    "svg": {
+      "file": "fig3.svg",
+      "sha256": "f54c5d691dedaf4213c57e25decb67c9a3a056eba4234c61de247c648804ea1b"
+    },
+    "png": {
+      "file": "fig3.png",
+      "sha256": "ba55889062a4fbfbae2e655a2edda958b9311bfaf2cb078d4b8c0e43bb6b2ddc"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "frozen_ood_pooled.csv",
+      "sha256": "68f062dc843f5f99ea4c82885b3a4fc3c832b0f0df0c5363a2249afefe6f0897"
+    }
+  ],
+  "notes": "Pooled and coordinatewise out-of-distribution parameter errors across 40 matched truth/seed cases."
+}

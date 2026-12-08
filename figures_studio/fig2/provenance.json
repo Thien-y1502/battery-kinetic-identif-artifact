@@ -1,0 +1,28 @@
+{
+  "stem": "fig2",
+  "preset": "ieee_journal",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T19:06:15.590162+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig2.pdf",
+      "sha256": "32edde70e5dedfd7fefe3eaf03261074a67a6d94a9c9d7e4799d3612f4ad5e9e"
+    },
+    "svg": {
+      "file": "fig2.svg",
+      "sha256": "cd9c3ceb6cb2dd35ce55d655f1dcbd7662ea65efe4b4c6111d5a264684e418cc"
+    },
+    "png": {
+      "file": "fig2.png",
+      "sha256": "67c0366ef13a9162430eb293abccf49f7a2a11df6db3a56f525cdf3db0bfc1bb"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "frozen_nominal_metrics.csv",
+      "sha256": "5b0544549942ee19aad6726861958c9526c5b7b6f00c173f590c547860ee713b"
+    }
+  ],
+  "notes": "Nominal reconstruction errors across 20 noise seeds for p0, p1, and held-out concentration."
+}
