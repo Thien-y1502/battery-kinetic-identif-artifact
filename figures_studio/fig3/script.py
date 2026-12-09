@@ -49,13 +49,15 @@ def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
         h = rect.get_height()
         ax_a.text(rect.get_x() + rect.get_width() / 2, h + 0.009, f"{h:.4f}", ha="center", va="bottom", fontsize=8.6, color=col, fontweight="bold")
 
-    qk.ortho_callout(
+    qk.add_clean_lateral_callout(
         ax_a,
-        "Near parity: 0.1845 vs 0.1838\n(no nonlinear advantage)",
-        xy=(0.5, 0.184),
-        xytext=(0.75, 0.345),
-        color=qk.OI["ink"] if "ink" in qk.OI else qk.OI["black"],
-        mode="vh",
+        xy=(0.5, 0.222),
+        xytext=(0.5, 0.355),
+        text="Near parity: $0.1845$ vs. $0.1838$\n(no nonlinear advantage)",
+        color=qk.OI["black"],
+        side="left",
+        ha="center",
+        shrinkB=6.0,
         fontsize=8.5,
         bold=False,
     )
@@ -83,7 +85,7 @@ def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
     ax_b.set_xticks(xb)
     ax_b.set_xticklabels([r"$\mathrm{RMSE}(p_0)$", r"$\mathrm{RMSE}(p_1)$"], fontsize=9.2)
     ax_b.set_ylabel("Coordinatewise OOD RMSE", fontsize=9.5)
-    ax_b.set_ylim(0, 0.46)
+    ax_b.set_ylim(0, 0.52)
     ax_b.set_title("(b) Error Attribution Across $p_0$ and $p_1$", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="")
     ax_b.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)

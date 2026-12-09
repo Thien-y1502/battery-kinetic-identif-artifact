@@ -23,22 +23,22 @@
   obsbox/.style={
     draw=oiBlue, line width=1.05pt, rounded corners=3pt,
     fill=oiFillBlue, text=oiInk, align=center,
-    minimum width=3.55cm, minimum height=1.35cm, inner sep=5.5pt
+    minimum width=3.80cm, text width=3.50cm, minimum height=1.35cm, inner sep=5.5pt
   },
   badbox/.style={
     draw=oiVerm, line width=1.05pt, rounded corners=3pt,
     fill=oiFillVerm, text=oiInk, align=center,
-    minimum width=3.90cm, minimum height=1.35cm, inner sep=5.5pt
+    minimum width=4.00cm, text width=3.70cm, minimum height=1.35cm, inner sep=5.5pt
   },
   goodbox/.style={
     draw=oiGreen, line width=1.05pt, rounded corners=3pt,
     fill=oiFillGreen, text=oiInk, align=center,
-    minimum width=3.90cm, minimum height=1.35cm, inner sep=5.5pt
+    minimum width=4.00cm, text width=3.70cm, minimum height=1.35cm, inner sep=5.5pt
   },
   warnbox/.style={
     draw=oiOrange, line width=1.05pt, rounded corners=3pt,
     fill=oiFillOrange, text=oiInk, align=center,
-    minimum width=3.70cm, minimum height=1.35cm, inner sep=5.5pt
+    minimum width=3.90cm, text width=3.60cm, minimum height=1.35cm, inner sep=5.5pt
   },
   edge/.style={->, line width=1.15pt, color=oiInk},
   tag/.style={
@@ -67,7 +67,7 @@
 \draw[edge] (null.east) -- (ridge.west);
 
 % Row 2: Two-channel access and Schur transfer (Theorem 2 & Prop 4-5)
-\node[obsbox, below=1.15cm of vonly] (twoch) {%
+\node[obsbox, below=1.55cm of vonly] (twoch) {%
   \textbf{Paired Access $G_2(p)$}\\[2pt]
   Terminal $V(p)$ \& interior $\theta(x_s)$\\
   $D_p G_2 = \mathcal{H}_p - \mathcal{H}_u \mathcal{F}_u^{-1} \mathcal{F}_p$};

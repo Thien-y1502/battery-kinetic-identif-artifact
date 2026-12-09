@@ -2,7 +2,7 @@
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Frozen CSV ledgers, verification data, and reproducible V2 figure scripts for Branch-Constrained Local Identifiability in a Nonlinear Battery BVP.
+Frozen CSV ledgers, verification data, and Stage 6 V2 figure scripts.
 
 ## Repository Structure
 

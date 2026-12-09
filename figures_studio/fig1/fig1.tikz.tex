@@ -19,21 +19,21 @@
 \begin{tikzpicture}[
   >=Stealth,
   font=\rmfamily\fontsize{9.5}{11.2}\selectfont,
-  node distance=0.85cm and 0.72cm,
+  node distance=0.85cm and 0.78cm,
   pipe/.style={
     draw=oiBlue, line width=1.05pt, rounded corners=3pt,
     fill=oiFillBlue, text=oiInk, align=center,
-    minimum width=3.35cm, minimum height=1.55cm, inner sep=6pt
+    minimum width=3.65cm, text width=3.35cm, minimum height=1.55cm, inner sep=6pt
   },
   check/.style={
     draw=oiGreen, line width=1.05pt, rounded corners=3pt,
     fill=oiFillGreen, text=oiInk, align=center,
-    minimum width=3.75cm, minimum height=1.38cm, inner sep=6pt
+    minimum width=3.65cm, text width=3.35cm, minimum height=1.42cm, inner sep=6pt
   },
   inv/.style={
     draw=oiOrange, line width=1.05pt, rounded corners=3pt,
     fill=oiFillOrange, text=oiInk, align=center,
-    minimum width=3.75cm, minimum height=1.38cm, inner sep=6pt
+    minimum width=3.65cm, text width=3.35cm, minimum height=1.42cm, inner sep=6pt
   },
   edge/.style={->, line width=1.15pt, color=oiInk},
   aux/.style={->, dashed, line width=1.05pt, color=oiGreen},
@@ -48,7 +48,7 @@
 \node[pipe] (param) {%
   \textbf{1. Kinetic Field}\\[2pt]
   Coefficients $p = (p_0, p_1)^\top$\\
-  $\beta(x; p) = \exp(p_0 + p_1(2x - 1))$};
+  $\beta(x; p) = \mathrm{e}^{p_0 + p_1(2x - 1)}$};
 
 \node[pipe, right=of param] (bvp) {%
   \textbf{2. Coupled Nonlinear BVP}\\[2pt]
@@ -62,7 +62,7 @@
 
 \node[pipe, right=of obs] (cert) {%
   \textbf{4. Branch Certificate}\\[2pt]
-  Rank$(S) = 2$, $\sigma_{\min}(S) > 0$,\\
+  $\mathrm{rank}(S) = 2$, $\sigma_{\min}(S) > 0$,\\
   residuals $\mathcal{F}, \mathcal{B}$, $c < (\gamma\lambda)^{-1}$};
 
 \draw[edge] (param.east) -- (bvp.west);
@@ -81,8 +81,8 @@
   $w'' = 0$ diagnostic \& bound $c < 50$};
 
 \draw[aux] (shoot.north) -- node[tag, left=5pt, pos=0.52] {Grid match} (bvp.south);
-\draw[invedge] (affine.north) -- node[tag, right=5pt, pos=0.52] {Admissibility} (obs.south);
-\draw[invedge] (affine.east) -| (cert.south);
+\draw[invedge] (affine.north) -- node[tag, right=5pt, pos=0.52] {Invariant} (obs.south);
+\draw[invedge] (affine.east) -| node[tag, below=4pt, pos=0.28] {Bound $c < 50$} (cert.south);
 
 \node[draw=oiBlue!55, dashed, line width=0.85pt, rounded corners=4pt,
       inner xsep=10pt, inner ysep=10pt,

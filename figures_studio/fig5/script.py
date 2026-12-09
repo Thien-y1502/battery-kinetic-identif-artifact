@@ -65,7 +65,7 @@ def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
     ax_a.set_title(r"(a) Two-Channel Rank-2 $\sigma_{\min}(S)$ Grid ($n = 25$)", fontsize=10.0, pad=7)
 
     # Panel (b): Branch admissibility range [min c, max c] vs p1 across p0 slices
-    slice_colors = [qk.OI["blue"], qk.OI["sky"], qk.OI["green"], qk.OI["orange"], qk.OI["vermilion"]]
+    slice_colors = [qk.OI["blue"], qk.OI["sky"], qk.OI["green"], qk.OI["purple"], qk.OI["vermilion"]]
     slice_markers = ["o", "s", "^", "D", "v"]
     for xv, col, mkr in zip(p0_vals, slice_colors, slice_markers):
         max_cs = [float(by_coord[(xv, yv)]["max_c"]) for yv in p1_vals]
@@ -79,12 +79,12 @@ def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
     ax_b.set_xticks(p1_vals)
     ax_b.set_xticklabels([f"{v:.2f}" for v in p1_vals], fontsize=8.6)
     ax_b.set_ylim(1.22, 2.25)
-    ax_b.set_title("(b) Branch Concentration Admissibility", fontsize=10.0, pad=7)
+    ax_b.set_title("(b) Branch Concentration Admissibility", fontsize=10.0, pad=6)
     qk.style_axes(ax_b, grid="major")
 
-    fig.set_size_inches(preset["width_2col"], 3.50)
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.76, bottom=0.17)
-    qk.place_top_legend(fig, ncol=3, y=0.865, fontsize=9.0, top_margin=0.76)
+    fig.set_size_inches(preset["width_2col"], 3.85)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.69, bottom=0.15)
+    qk.place_panel_top_legend(ax_b, ncol=2, fontsize=8.5, pad=6.0)
     qk.export_figure(
         fig,
         FIG_DIR / "fig5",

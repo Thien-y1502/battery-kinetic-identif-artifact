@@ -1,6 +1,6 @@
 {
   "title": "Branch-Constrained Local Identifiability of a Spatial Kinetic Field in a Nonlinear Battery Boundary-Value Model: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
-  "description": "Frozen CSV ledgers, verification data, and reproducible V2 figure scripts for Branch-Constrained Local Identifiability in a Nonlinear Battery BVP.",
+  "description": "Frozen CSV ledgers, verification data, and Stage 6 V2 figure scripts.",
   "upload_type": "software",
   "access_right": "open",
   "license": "MIT",
