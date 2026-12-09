@@ -2,20 +2,20 @@
   "stem": "fig2",
   "preset": "ieee_journal",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-08T19:06:15.590162+00:00",
+  "generated_utc": "2026-12-09T01:52:38.703161+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig2.pdf",
-      "sha256": "32edde70e5dedfd7fefe3eaf03261074a67a6d94a9c9d7e4799d3612f4ad5e9e"
+      "sha256": "2fd25293f518fcac354f6ed8efb75380dd5c5e8024aec0f9d4a55d21db138380"
     },
     "svg": {
       "file": "fig2.svg",
-      "sha256": "cd9c3ceb6cb2dd35ce55d655f1dcbd7662ea65efe4b4c6111d5a264684e418cc"
+      "sha256": "a5d43e3ef81c9ef03ee21f4582ccfa5de46055f9e4d27daba7fedc57252ed107"
     },
     "png": {
       "file": "fig2.png",
-      "sha256": "67c0366ef13a9162430eb293abccf49f7a2a11df6db3a56f525cdf3db0bfc1bb"
+      "sha256": "c207ab9ae16124502768c9947a8c2aceb10fc348c01ee6ddd14447984bd1fbb7"
     }
   },
   "source_csvs": [

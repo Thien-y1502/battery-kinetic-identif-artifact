@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this artifact, please cite the accompanying manuscript and repository."
-title: "Branch-Constrained Local Identifiability of a Spatial Kinetic Field in a Nonlinear Battery Boundary-Value Model — Reproducibility & Figure Artifact"
+title: "Branch-Constrained Local Identifiability in a Nonlinear Battery Boundary-Value Model — Reproducibility & Figure Artifact"
 version: "1.0.0"
 date-released: "2026-12-09"
 license: MIT

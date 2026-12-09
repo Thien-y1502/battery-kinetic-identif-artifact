@@ -1,8 +1,8 @@
-# Branch-Constrained Local Identifiability of a Spatial Kinetic Field in a Nonlinear Battery Boundary-Value Model
+# Branch-Constrained Local Identifiability in a Nonlinear Battery Boundary-Value Model
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Reproducibility CSV ledgers and publication-grade V2 figures for local sensitivity rank, branch admissibility, and OOD battery kinetic recovery.
+Reproducibility CSVs, V2 vector figures, and scripts for 36_J57.
 
 ## Repository Structure
 

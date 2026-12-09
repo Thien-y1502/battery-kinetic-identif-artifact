@@ -31,7 +31,7 @@ def load_csv(path: Path) -> List[Dict[str, str]]:
 
 
 def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
-    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.6)
+    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=9.0)
     fig, (ax_a, ax_b) = plt.subplots(
         1, 2, figsize=(preset["width_2col"], 3.15), gridspec_kw={"wspace": 0.28, "width_ratios": [1.22, 1.0]}
     )
@@ -59,7 +59,7 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
     ax_a.set_title("(a) Coefficient Recovery Under Prior Ridge Bias", fontsize=10.0, pad=7)
     qk.style_axes(ax_a, grid="")
     ax_a.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_a.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=8.5)
+    ax_a.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     xb = np.arange(len(methods), dtype=float)
     bars_b = ax_b.bar(xb, hold_v, width=0.52, color=colors, edgecolor="white", linewidth=0.9)
@@ -101,7 +101,7 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
 
 
 def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
-    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.6)
+    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=9.0)
     fig, (ax_a, ax_b) = plt.subplots(
         1, 2, figsize=(preset["width_2col"], 3.15), gridspec_kw={"wspace": 0.28, "width_ratios": [1.0, 1.22]}
     )
@@ -156,7 +156,7 @@ def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
     ax_b.set_title("(b) Error Attribution Across $p_0$ and $p_1$", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="")
     ax_b.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_b.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=8.5)
+    ax_b.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.19)
     qk.export_figure(
@@ -173,7 +173,7 @@ def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
 
 
 def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
-    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.4)
+    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=9.0)
     fig, (ax_a, ax_b) = plt.subplots(
         1, 2, figsize=(preset["width_2col"], 3.25), gridspec_kw={"wspace": 0.30, "width_ratios": [1.18, 1.0]}
     )
@@ -222,7 +222,7 @@ def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
     ax_b.set_ylim(1.22, 2.34)
     ax_b.set_title("(b) Branch Concentration Admissibility", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="major")
-    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=8.5)
+    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     fig.subplots_adjust(left=0.075, right=0.985, top=0.89, bottom=0.18)
     qk.export_figure(
@@ -239,7 +239,7 @@ def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
 
 
 def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
-    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.5)
+    preset = qk.apply_style("ieee_journal", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=9.0)
     fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(preset["width_2col"], 3.25), gridspec_kw={"wspace": 0.28})
 
     settings = [0, 1, 2, 3]
@@ -251,15 +251,23 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
     by_tm = {(int(r["truth_setting"]), r["method"]): r for r in truth_rows}
 
     xa = np.arange(len(settings), dtype=float)
-    w = 0.27
+    w = 0.22
+    step = 0.27
     for idx, (m_key, label, col, _mkr, _ls) in enumerate(methods):
         vals = [float(by_tm[(s, m_key)]["pooled_rmse"]) for s in settings]
-        off = (idx - 1) * w
+        off = (idx - 1) * step
         bars = ax_a.bar(xa + off, vals, width=w, color=col, edgecolor="white", linewidth=0.8, label=label)
         for j_s, rect in enumerate(bars):
             h = rect.get_height()
-            dy_extra = 0.022 if (idx == 0 and j_s == 1) else 0.007
-            ax_a.text(rect.get_x() + rect.get_width() / 2, h + dy_extra, f"{h:.2f}", ha="center", va="bottom", fontsize=8.5, color=col, fontweight="bold")
+            cx = rect.get_x() + rect.get_width() / 2
+            if idx == 0 and j_s in (0, 1):
+                y_lbl = h + 0.044
+                ax_a.plot([cx, cx], [h + 0.004, y_lbl - 0.003], color=col, linewidth=0.85, alpha=0.85)
+            elif idx == 0 and j_s == 3:
+                y_lbl = h + 0.018
+            else:
+                y_lbl = h + 0.007
+            ax_a.text(cx, y_lbl, f"{h:.2f}", ha="center", va="bottom", fontsize=8.5, color=col, fontweight="bold")
 
     ax_a.set_xticks(xa)
     ax_a.set_xticklabels([f"Setting {s}\n(n = 10)" for s in settings], fontsize=8.8)
@@ -268,7 +276,7 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
     ax_a.set_title("(a) Pooled Error by Held-Out Truth Setting", fontsize=10.0, pad=7)
     qk.style_axes(ax_a, grid="")
     ax_a.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_a.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=8.5)
+    ax_a.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     # Panel (b): Coordinate breakdown across truth settings
     for m_key, label, col, mkr, ls in methods:
@@ -287,7 +295,7 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
     ax_b.set_ylim(0, 0.72)
     ax_b.set_title(r"(b) $p_1$ Dominance Across Truth Settings", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="major")
-    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=8.5)
+    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.19)
     qk.export_figure(
