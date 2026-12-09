@@ -65,11 +65,10 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
     ax_a.set_xticks(xa)
     ax_a.set_xticklabels([f"Setting {s}\n(n = 10)" for s in settings], fontsize=8.8)
     ax_a.set_ylabel("Pooled parameter RMSE", fontsize=9.5)
-    ax_a.set_ylim(0, 0.505)
+    ax_a.set_ylim(0, 0.455)
     ax_a.set_title("(a) Pooled Error by Held-Out Truth Setting", fontsize=10.0, pad=7)
     qk.style_axes(ax_a, grid="")
     ax_a.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_a.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     # Panel (b): Coordinate breakdown across truth settings
     for m_key, label, col, mkr, ls in methods:
@@ -85,12 +84,14 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
     ax_b.set_xticks(xa)
     ax_b.set_xticklabels([f"Setting {s}" for s in settings], fontsize=9.0)
     ax_b.set_ylabel(r"Coordinatewise parameter RMSE", fontsize=9.5)
-    ax_b.set_ylim(0, 0.72)
+    ax_b.set_ylim(0, 0.65)
     ax_b.set_title(r"(b) $p_1$ Dominance Across Truth Settings", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="major")
-    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.19)
+    handles_a, labels_a = ax_a.get_legend_handles_labels()
+    fig.set_size_inches(preset["width_2col"], 3.40)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.80, bottom=0.18)
+    qk.place_top_legend(fig, handles=handles_a, labels=labels_a, ncol=3, y=0.895, fontsize=9.0, top_margin=0.80)
     qk.export_figure(
         fig,
         FIG_DIR / "fig6",
@@ -102,7 +103,6 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
         notes="Disaggregated OOD parameter recovery across the 4 held-out truth settings (10 noise seeds each).",
     )
     plt.close(fig)
-
 
 if __name__ == "__main__":
     build_fig6(load_csv(TRUTH_CSV))

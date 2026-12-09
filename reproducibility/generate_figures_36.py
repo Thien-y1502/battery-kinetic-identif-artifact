@@ -59,7 +59,6 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
     ax_a.set_title("(a) Coefficient Recovery Under Prior Ridge Bias", fontsize=10.0, pad=7)
     qk.style_axes(ax_a, grid="")
     ax_a.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_a.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     xb = np.arange(len(methods), dtype=float)
     bars_b = ax_b.bar(xb, hold_v, width=0.52, color=colors, edgecolor="white", linewidth=0.9)
@@ -70,10 +69,10 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
     qk.ortho_callout(
         ax_b,
         "Lower holdout error yet\nhigher $p_1$ parameter error",
-        xy=(0.0, hold_v[0]),
-        xytext=(0.75, 0.0195),
+        xy=(0.0, hold_v[0] + 0.0020),
+        xytext=(0.78, 0.0205),
         color=qk.OI["blue"],
-        mode="vh",
+        mode="hv",
         fontsize=8.5,
         bold=False,
     )
@@ -86,7 +85,9 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
     qk.style_axes(ax_b, grid="")
     ax_b.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
 
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.88, bottom=0.19)
+    fig.set_size_inches(preset["width_2col"], 3.35)
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.80, bottom=0.18)
+    qk.place_top_legend(fig, ncol=3, y=0.895, fontsize=9.0, top_margin=0.80)
     qk.export_figure(
         fig,
         FIG_DIR / "fig2",
@@ -152,13 +153,14 @@ def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
     ax_b.set_xticks(xb)
     ax_b.set_xticklabels([r"$\mathrm{RMSE}(p_0)$", r"$\mathrm{RMSE}(p_1)$"], fontsize=9.2)
     ax_b.set_ylabel("Coordinatewise OOD RMSE", fontsize=9.5)
-    ax_b.set_ylim(0, 0.515)
+    ax_b.set_ylim(0, 0.46)
     ax_b.set_title("(b) Error Attribution Across $p_0$ and $p_1$", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="")
     ax_b.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_b.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.19)
+    fig.set_size_inches(preset["width_2col"], 3.35)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.80, bottom=0.18)
+    qk.place_top_legend(fig, ncol=3, y=0.895, fontsize=9.0, top_margin=0.80)
     qk.export_figure(
         fig,
         FIG_DIR / "fig3",
@@ -219,12 +221,13 @@ def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
     ax_b.set_ylabel(r"Peak slab concentration $\max_x c$", fontsize=9.5)
     ax_b.set_xticks(p1_vals)
     ax_b.set_xticklabels([f"{v:.2f}" for v in p1_vals], fontsize=8.6)
-    ax_b.set_ylim(1.22, 2.34)
+    ax_b.set_ylim(1.22, 2.25)
     ax_b.set_title("(b) Branch Concentration Admissibility", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="major")
-    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.89, bottom=0.18)
+    fig.set_size_inches(preset["width_2col"], 3.50)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.76, bottom=0.17)
+    qk.place_top_legend(fig, ncol=3, y=0.865, fontsize=9.0, top_margin=0.76)
     qk.export_figure(
         fig,
         FIG_DIR / "fig5",
@@ -272,11 +275,10 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
     ax_a.set_xticks(xa)
     ax_a.set_xticklabels([f"Setting {s}\n(n = 10)" for s in settings], fontsize=8.8)
     ax_a.set_ylabel("Pooled parameter RMSE", fontsize=9.5)
-    ax_a.set_ylim(0, 0.505)
+    ax_a.set_ylim(0, 0.455)
     ax_a.set_title("(a) Pooled Error by Held-Out Truth Setting", fontsize=10.0, pad=7)
     qk.style_axes(ax_a, grid="")
     ax_a.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_a.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     # Panel (b): Coordinate breakdown across truth settings
     for m_key, label, col, mkr, ls in methods:
@@ -292,12 +294,14 @@ def build_fig6(truth_rows: List[Dict[str, str]]) -> None:
     ax_b.set_xticks(xa)
     ax_b.set_xticklabels([f"Setting {s}" for s in settings], fontsize=9.0)
     ax_b.set_ylabel(r"Coordinatewise parameter RMSE", fontsize=9.5)
-    ax_b.set_ylim(0, 0.72)
+    ax_b.set_ylim(0, 0.65)
     ax_b.set_title(r"(b) $p_1$ Dominance Across Truth Settings", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="major")
-    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.19)
+    handles_a, labels_a = ax_a.get_legend_handles_labels()
+    fig.set_size_inches(preset["width_2col"], 3.40)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.80, bottom=0.18)
+    qk.place_top_legend(fig, handles=handles_a, labels=labels_a, ncol=3, y=0.895, fontsize=9.0, top_margin=0.80)
     qk.export_figure(
         fig,
         FIG_DIR / "fig6",

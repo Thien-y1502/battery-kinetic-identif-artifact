@@ -1,8 +1,8 @@
-# Branch-Constrained Local Identifiability in a Nonlinear Battery Boundary-Value Model
+# Branch-Constrained Local Identifiability of a Spatial Kinetic Field in a Nonlinear Battery Boundary-Value Model
 
 **Public Reproducibility Code, Benchmark Data, and Publication Figure Artifact (`v1.0.0`)**
 
-Reproducibility CSVs, V2 vector figures, and scripts for 36_J57.
+Frozen CSV ledgers, verification data, and reproducible V2 figure scripts for Branch-Constrained Local Identifiability in a Nonlinear Battery BVP.
 
 ## Repository Structure
 

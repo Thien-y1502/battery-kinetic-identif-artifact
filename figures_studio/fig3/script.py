@@ -83,13 +83,14 @@ def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
     ax_b.set_xticks(xb)
     ax_b.set_xticklabels([r"$\mathrm{RMSE}(p_0)$", r"$\mathrm{RMSE}(p_1)$"], fontsize=9.2)
     ax_b.set_ylabel("Coordinatewise OOD RMSE", fontsize=9.5)
-    ax_b.set_ylim(0, 0.515)
+    ax_b.set_ylim(0, 0.46)
     ax_b.set_title("(b) Error Attribution Across $p_0$ and $p_1$", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="")
     ax_b.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_b.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.88, bottom=0.19)
+    fig.set_size_inches(preset["width_2col"], 3.35)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.80, bottom=0.18)
+    qk.place_top_legend(fig, ncol=3, y=0.895, fontsize=9.0, top_margin=0.80)
     qk.export_figure(
         fig,
         FIG_DIR / "fig3",
@@ -101,7 +102,6 @@ def build_fig3(ood_rows: List[Dict[str, str]]) -> None:
         notes="Pooled and coordinatewise out-of-distribution parameter errors across 40 matched truth/seed cases.",
     )
     plt.close(fig)
-
 
 if __name__ == "__main__":
     build_fig3(load_csv(OOD_CSV))

@@ -78,12 +78,13 @@ def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
     ax_b.set_ylabel(r"Peak slab concentration $\max_x c$", fontsize=9.5)
     ax_b.set_xticks(p1_vals)
     ax_b.set_xticklabels([f"{v:.2f}" for v in p1_vals], fontsize=8.6)
-    ax_b.set_ylim(1.22, 2.34)
+    ax_b.set_ylim(1.22, 2.25)
     ax_b.set_title("(b) Branch Concentration Admissibility", fontsize=10.0, pad=7)
     qk.style_axes(ax_b, grid="major")
-    ax_b.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.89, bottom=0.18)
+    fig.set_size_inches(preset["width_2col"], 3.50)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.76, bottom=0.17)
+    qk.place_top_legend(fig, ncol=3, y=0.865, fontsize=9.0, top_margin=0.76)
     qk.export_figure(
         fig,
         FIG_DIR / "fig5",
@@ -95,7 +96,6 @@ def build_fig5(grid_rows: List[Dict[str, str]]) -> None:
         notes="Complete 25-point sensitivity grid sigma_min(S) and branch-admissible concentration excursion below c < 50.",
     )
     plt.close(fig)
-
 
 if __name__ == "__main__":
     build_fig5(load_csv(GRID_CSV))

@@ -60,7 +60,6 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
     ax_a.set_title("(a) Coefficient Recovery Under Prior Ridge Bias", fontsize=10.0, pad=7)
     qk.style_axes(ax_a, grid="")
     ax_a.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
-    ax_a.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#CBD5E1", fontsize=9.0)
 
     xb = np.arange(len(methods), dtype=float)
     bars_b = ax_b.bar(xb, hold_v, width=0.52, color=colors, edgecolor="white", linewidth=0.9)
@@ -71,10 +70,10 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
     qk.ortho_callout(
         ax_b,
         "Lower holdout error yet\nhigher $p_1$ parameter error",
-        xy=(0.0, hold_v[0]),
-        xytext=(0.75, 0.0195),
+        xy=(0.0, hold_v[0] + 0.0020),
+        xytext=(0.78, 0.0205),
         color=qk.OI["blue"],
-        mode="vh",
+        mode="hv",
         fontsize=8.5,
         bold=False,
     )
@@ -87,7 +86,9 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
     qk.style_axes(ax_b, grid="")
     ax_b.grid(True, axis="y", linestyle=":", linewidth=0.65, alpha=0.45)
 
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.88, bottom=0.19)
+    fig.set_size_inches(preset["width_2col"], 3.35)
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.80, bottom=0.18)
+    qk.place_top_legend(fig, ncol=3, y=0.895, fontsize=9.0, top_margin=0.80)
     qk.export_figure(
         fig,
         FIG_DIR / "fig2",
@@ -99,7 +100,6 @@ def build_fig2(nom_rows: List[Dict[str, str]]) -> None:
         notes="Nominal reconstruction errors across 20 noise seeds for p0, p1, and held-out concentration.",
     )
     plt.close(fig)
-
 
 if __name__ == "__main__":
     build_fig2(load_csv(NOM_CSV))
