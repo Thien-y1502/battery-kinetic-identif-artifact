@@ -1,22 +1,28 @@
 {
   "stem": "fig1",
-  "renderer": "LaTeX_TikZ_Standalone_Tectonic_0.17.0",
-  "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:38:31.291258+00:00",
-  "dpi_png": 600,
-  "source_tex": "fig1.tikz.tex",
+  "renderer": "Matplotlib_STIX_Vector_Script",
+  "style_version": "V5_IEEE_Near1to1_7in_8ptPlus",
+  "generated_utc": "2026-12-13T16:06:52.679377+00:00",
+  "dpi_png": 300,
+  "source_script": "script.py",
+  "source_csvs": [
+    {
+      "path": "experiments\\results\\frozen_grid_25.csv",
+      "sha256": "27ab11397739bca173d3046c913dc9bae90a9656ecc6e14f144ba57026e43c0f"
+    }
+  ],
   "outputs": {
     "pdf": {
       "file": "fig1.pdf",
-      "sha256": "5eb3e5c4e07e620cc3c785704a08948e52c0c218b7738a1856b3ca9aead16414"
-    },
-    "png": {
-      "file": "fig1.png",
-      "sha256": "6edb4541bd71a8e4dd8ff54acf62e23eae1ef693960637c8f3254cec23b035ef"
+      "sha256": "0194108c7c7a903c474a93531821606465c0e63ef602fefdff7e492011aabefe"
     },
     "svg": {
       "file": "fig1.svg",
-      "sha256": "ab1975fad33ca0e5857e1373c18905ecccd9b349fd9a35d250c60cc06bd0bda7"
+      "sha256": "b912c3b36eba20d3d0bed1cc56d72439f5e4ea742c8d5eb977f23a2bfcea215d"
+    },
+    "png": {
+      "file": "fig1.png",
+      "sha256": "93c26ae4a119d51373840f42b0b1b8e525368af84366af30da1500ad3d324b30"
     }
   }
 }

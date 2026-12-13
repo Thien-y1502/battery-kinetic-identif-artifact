@@ -23,17 +23,17 @@
   pipe/.style={
     draw=oiBlue, line width=1.05pt, rounded corners=3pt,
     fill=oiFillBlue, text=oiInk, align=center,
-    minimum width=3.65cm, text width=3.35cm, minimum height=1.55cm, inner sep=6pt
+    minimum width=3.85cm, text width=3.55cm, minimum height=1.55cm, inner sep=6pt
   },
   check/.style={
     draw=oiGreen, line width=1.05pt, rounded corners=3pt,
     fill=oiFillGreen, text=oiInk, align=center,
-    minimum width=3.65cm, text width=3.35cm, minimum height=1.42cm, inner sep=6pt
+    minimum width=3.85cm, text width=3.55cm, minimum height=1.42cm, inner sep=6pt
   },
   inv/.style={
     draw=oiOrange, line width=1.05pt, rounded corners=3pt,
     fill=oiFillOrange, text=oiInk, align=center,
-    minimum width=3.65cm, text width=3.35cm, minimum height=1.42cm, inner sep=6pt
+    minimum width=3.85cm, text width=3.55cm, minimum height=1.42cm, inner sep=6pt
   },
   edge/.style={->, line width=1.15pt, color=oiInk},
   aux/.style={->, dashed, line width=1.05pt, color=oiGreen},
@@ -51,14 +51,16 @@
   $\beta(x; p) = \mathrm{e}^{p_0 + p_1(2x - 1)}$};
 
 \node[pipe, right=of param] (bvp) {%
-  \textbf{2. Coupled Nonlinear BVP}\\[2pt]
+  \textbf{2. Coupled}\\
+  \textbf{Nonlinear BVP}\\[2pt]
   Collocation solver for\\
   $c(x) > 0$ and $\theta(x)$ on $[0, 1]$};
 
 \node[pipe, right=of bvp] (obs) {%
   \textbf{3. Two-Channel Access}\\[2pt]
   Terminal $V(p)$ \& interior $\theta(x_s; p)$\\
-  Sensitivity matrix $S \in \mathbb{R}^{2\times 2}$};
+  Sensitivity matrix\\
+  $S \in \mathbb{R}^{2\times 2}$};
 
 \node[pipe, right=of obs] (cert) {%
   \textbf{4. Branch Certificate}\\[2pt]
@@ -72,8 +74,9 @@
 % Independent cross-checks aligned below cleanly via orthogonal connectors
 \node[check, below=1.45cm of bvp] (shoot) {%
   \textbf{Independent Shooting Check}\\[2pt]
-  Max state discrepancy $4.45 \times 10^{-10}$\\
-  (numerical check, not new data)};
+  Max state discrepancy\\
+  $4.45 \times 10^{-10}$ (numerical\\
+  check, not new data)};
 
 \node[inv, below=1.45cm of obs] (affine) {%
   \textbf{Affine State Invariant}\\[2pt]
