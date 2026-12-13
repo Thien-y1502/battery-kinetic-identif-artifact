@@ -1,0 +1,4 @@
+method,p0_rmse,p1_rmse,holdout_rmse
+Nonlinear,0.035591,0.236566,0.012424
+Local linear,0.031724,0.231254,0.014629
+Voltage ridge,0.024888,0.147339,0.013602

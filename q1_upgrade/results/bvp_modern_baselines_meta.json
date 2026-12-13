@@ -1,0 +1,35 @@
+{
+  "solver_verification": {
+    "max_cheb_vs_solve_bvp": 1.9118040484045196e-13,
+    "max_cheb_vs_dop853_shooting": 8.550937735662956e-13,
+    "max_affine_invariant_w_d2": 8.796228179739821e-13
+  },
+  "bvp_config": {
+    "Da": 0.4,
+    "kappa": 1.0,
+    "Br": 0.04,
+    "gamma": 0.5,
+    "alpha_c": 0.35,
+    "c_ext": 1.65,
+    "Bi": 0.05,
+    "V0": 3.7,
+    "nu": 0.0591,
+    "eta0": 0.075,
+    "j0": 1.2,
+    "R_om": 0.08,
+    "x_s": 0.85
+  },
+  "obs_span": [
+    0.2,
+    0.009682199613442919
+  ],
+  "tuned_ridge_lambdas": {
+    "0.001": 0.01,
+    "0.005": 1.5,
+    "0.01": 4.0,
+    "0.02": 0.05
+  },
+  "n_truths": 4,
+  "n_seeds_per_truth": 25,
+  "total_paired_cases_per_noise": 100
+}

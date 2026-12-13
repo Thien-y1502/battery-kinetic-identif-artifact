@@ -1,0 +1,131 @@
+{
+  "dataset": "NASA Ames Prognostics Center of Excellence (PCoE) Li-Ion Battery Aging Dataset (18650 cells, Batch 1, 24 C ambient, 2 A CC discharge)",
+  "primary_citation": "B. Saha and K. Goebel, Battery Data Set, NASA Ames Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA, 2007.",
+  "downloaded_utc": "2026-12-13T19:49:41.102102+00:00",
+  "cells": [
+    {
+      "cell_id": "B0005",
+      "local_path": "data/nasa_pcoe_raw/B0005.mat",
+      "source_url": "https://raw.githubusercontent.com/anirudhkhatry/SOH-prediction-using-NASA-Dataset/master/B0005.mat",
+      "http_status": 200,
+      "size_bytes": 15956874,
+      "sha256": "0eae4585baf3f200c09fe24c5ab884f1889679fc75206ca1aa19da704104f0b0",
+      "total_cycles": 616,
+      "discharge_cycles": 168,
+      "charge_cycles": 170,
+      "impedance_cycles": 278,
+      "initial_capacity_Ah": 1.856487,
+      "final_capacity_Ah": 1.325079,
+      "min_capacity_Ah": 1.287453,
+      "final_soh_pct": 71.376,
+      "voltage_range_V": [
+        2.4557,
+        4.2229
+      ],
+      "temperature_range_C": [
+        23.2148,
+        41.4502
+      ],
+      "verified_columns": [
+        "Voltage_measured",
+        "Current_measured",
+        "Temperature_measured",
+        "Time",
+        "Capacity"
+      ]
+    },
+    {
+      "cell_id": "B0006",
+      "local_path": "data/nasa_pcoe_raw/B0006.mat",
+      "source_url": "https://raw.githubusercontent.com/anirudhkhatry/SOH-prediction-using-NASA-Dataset/master/B0006.mat",
+      "http_status": 200,
+      "size_bytes": 16028159,
+      "sha256": "fa818ab4db5db8ab21e910b6dd6c3e20d3761bb9672089e1a4de8f96074616c5",
+      "total_cycles": 616,
+      "discharge_cycles": 168,
+      "charge_cycles": 170,
+      "impedance_cycles": 278,
+      "initial_capacity_Ah": 2.035338,
+      "final_capacity_Ah": 1.185675,
+      "min_capacity_Ah": 1.153818,
+      "final_soh_pct": 58.254,
+      "voltage_range_V": [
+        2.1207,
+        4.2225
+      ],
+      "temperature_range_C": [
+        23.2013,
+        42.0075
+      ],
+      "verified_columns": [
+        "Voltage_measured",
+        "Current_measured",
+        "Temperature_measured",
+        "Time",
+        "Capacity"
+      ]
+    },
+    {
+      "cell_id": "B0007",
+      "local_path": "data/nasa_pcoe_raw/B0007.mat",
+      "source_url": "https://raw.githubusercontent.com/anirudhkhatry/SOH-prediction-using-NASA-Dataset/master/B0007.mat",
+      "http_status": 200,
+      "size_bytes": 16049460,
+      "sha256": "d022afa086efaf54ab5b63f05220f5be178c8027e2fa8d68589db0e85a441a3b",
+      "total_cycles": 616,
+      "discharge_cycles": 168,
+      "charge_cycles": 170,
+      "impedance_cycles": 278,
+      "initial_capacity_Ah": 1.891052,
+      "final_capacity_Ah": 1.432455,
+      "min_capacity_Ah": 1.400455,
+      "final_soh_pct": 75.749,
+      "voltage_range_V": [
+        1.737,
+        4.2333
+      ],
+      "temperature_range_C": [
+        22.9699,
+        42.3325
+      ],
+      "verified_columns": [
+        "Voltage_measured",
+        "Current_measured",
+        "Temperature_measured",
+        "Time",
+        "Capacity"
+      ]
+    },
+    {
+      "cell_id": "B0018",
+      "local_path": "data/nasa_pcoe_raw/B0018.mat",
+      "source_url": "https://raw.githubusercontent.com/anirudhkhatry/SOH-prediction-using-NASA-Dataset/master/B0018.mat",
+      "http_status": 200,
+      "size_bytes": 8502218,
+      "sha256": "d1e6c923a43ea1c9666b3a90bbb521757a067fd60b4d17dbfaa49c50b179da69",
+      "total_cycles": 319,
+      "discharge_cycles": 132,
+      "charge_cycles": 134,
+      "impedance_cycles": 53,
+      "initial_capacity_Ah": 1.855005,
+      "final_capacity_Ah": 1.341051,
+      "min_capacity_Ah": 1.341051,
+      "final_soh_pct": 72.294,
+      "voltage_range_V": [
+        2.2786,
+        4.1935
+      ],
+      "temperature_range_C": [
+        22.3503,
+        38.8787
+      ],
+      "verified_columns": [
+        "Voltage_measured",
+        "Current_measured",
+        "Temperature_measured",
+        "Time",
+        "Capacity"
+      ]
+    }
+  ]
+}

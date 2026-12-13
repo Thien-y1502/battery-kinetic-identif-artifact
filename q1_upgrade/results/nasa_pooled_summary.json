@@ -1,0 +1,27 @@
+{
+  "total_heldout_cycles": 616,
+  "cells": [
+    "B0005",
+    "B0006",
+    "B0007",
+    "B0018"
+  ],
+  "vonly_vrmse_pct_mean": 0.285,
+  "vonly_vrmse_pct_max": 0.623,
+  "bcinv_vrmse_pct_mean": 0.599,
+  "bcinv_trmse_C_mean": 0.827,
+  "vonly_smin_median": 0.4671,
+  "vt_smin_median": 0.4179,
+  "bcinv_smin_median": 3.3915,
+  "smin_gain_factor": 7.26,
+  "vonly_cond_median": 1418.7,
+  "vt_cond_median": 1954.3,
+  "bcinv_cond_median": 297.9,
+  "cond_reduction_factor": 4.76,
+  "vonly_cos_p0R_median": 0.84182,
+  "bcinv_cos_p0R_median": 0.99338,
+  "vonly_bound_hits_pct": 19.64,
+  "bcinv_bound_hits_pct": 3.08,
+  "profile_ci95_width_vonly_B0005": 0.04,
+  "profile_ci95_width_bcinv_B0005": 0.035
+}
