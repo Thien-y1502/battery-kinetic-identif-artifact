@@ -1,0 +1,55 @@
+{
+  "paper": "04_Branch-Constrained_Local_Identifiability",
+  "n_nasa_cycles_verified": 616,
+  "median_smin_vonly": 0.4671,
+  "median_smin_bcinv": 3.3915,
+  "smin_gain_factor": 7.26,
+  "cond_reduction_factor": 4.762,
+  "bound_hits_vonly_pct": 19.64,
+  "bound_hits_bcinv_pct": 3.08,
+  "cell_spearman_summary": {
+    "B0005": {
+      "rho_soh_vonly": 0.9793,
+      "rho_soh_bcinv": 0.9859,
+      "rho_eis_bcinv": 0.8622
+    },
+    "B0006": {
+      "rho_soh_vonly": 0.8963,
+      "rho_soh_bcinv": 0.9933,
+      "rho_eis_bcinv": 0.9777
+    },
+    "B0007": {
+      "rho_soh_vonly": 0.8787,
+      "rho_soh_bcinv": 0.9698,
+      "rho_eis_bcinv": 0.9599
+    },
+    "B0018": {
+      "rho_soh_vonly": 0.9845,
+      "rho_soh_bcinv": 0.9908,
+      "rho_eis_bcinv": 0.735
+    }
+  },
+  "sklearn_soh_prediction_cv5": {
+    "V-only": {
+      "ridge_r2": 0.9682,
+      "ridge_mae_pct": 1.5209,
+      "mlp_r2": 0.9824,
+      "mlp_mae_pct": 1.0121
+    },
+    "BC-Inv": {
+      "ridge_r2": 0.9821,
+      "ridge_mae_pct": 1.1351,
+      "mlp_r2": 0.9774,
+      "mlp_mae_pct": 1.0605
+    }
+  },
+  "sklearn_bound_hit_classifier": {
+    "logreg_cv5_auroc": 1.0,
+    "logreg_cv5_brier": 0.0055
+  },
+  "outputs": [
+    "outputs_cpu\\battery_identif_sklearn_repro.png",
+    "outputs_cpu\\battery_identif_sklearn_repro.pdf"
+  ],
+  "runtime_seconds": 9.277
+}

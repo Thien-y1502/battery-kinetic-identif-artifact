@@ -1,0 +1,544 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,bm,mathtools}
+\usepackage{graphicx,booktabs,multirow,array,siunitx}
+\usepackage{cite,url,xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{assumption}{Assumption}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\Da}{\mathrm{Da}}
+\newcommand{\Br}{\mathrm{Br}}
+\hyphenation{identifiability electrochemical thermoelectric regularization}
+\begin{document}
+\title{Branch-Constrained Local Identifiability of a Spatial Kinetic Field in a Nonlinear Battery Boundary-Value Model: Theory, Inverse Baselines, and Real Lithium-Ion Validation}
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Nguyen Minh Tuan}
+\IEEEauthorblockA{
+Quantum Intelligence Algorithms Laboratory\\
+Department of Information Security,\\
+Faculty of Information Technology,\\
+Posts and Telecommunications Institute of Technology,\\
+Ho Chi Minh City, 70000, Viet Nam\\
+minhtuan@ptit.edu.vn
+}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Bui Phi Hung}
+\IEEEauthorblockA{
+Quantum Intelligence Algorithms Laboratory\\
+Department of Information Security,\\
+Faculty of Information Technology,\\
+Posts and Telecommunications Institute of Technology,\\
+Ho Chi Minh City, 70000, Viet Nam\\
+n23dcat028@student.ptithcm.edu.vn
+}
+}
+\maketitle
+\begin{abstract}
+Identifying hidden reaction kinetics from sparse battery measurements is fundamentally an inverse boundary-value problem in which smooth output fits do not guarantee parameter uniqueness. A coupled concentration--thermal model with a two-coefficient spatial kinetic attenuation field and a symmetric Butler--Volmer terminal law is analyzed alongside multi-cell lithium-ion aging data. An exact affine concentration--temperature invariant yields a conditional Dirichlet branch-uniqueness theorem, while sensitivity-rank analysis separates a structural rank-one scalar-voltage obstruction from locally invertible paired voltage--thermal observations. Across a 25-point parameter grid, paired sensing maintains rank two with minimum singular value $2.672\times10^{-4}$ and agrees with independent shooting integration to $4.45\times10^{-10}$. A three-solver Chebyshev, collocation, and shooting benchmark agrees to $8.55\times10^{-13}$. Under noise stress ($\sigma\in\{0.1\%,0.5\%,1.0\%,2.0\%\}$, 100 paired cases per level), paired sensing reduces error by up to $13.5\times$ over voltage-only ridge. At $\sigma=2.0\%$, the branch-constrained invariant estimator removes all $2.0\%$ branch violations of unconstrained least squares and cross-validated Tikhonov ridge, and achieves lower shifted out-of-distribution error ($0.0864$) than prior-shrunk Bayesian Markov-chain posterior estimation ($0.0911$). Validation across 616 held-out discharge cycles from four NASA 18650 cells (B0005, B0006, B0007, and B0018) confirms the smooth-fit trap. Voltage-only fitting achieves $0.285\%$ mean voltage error yet suffers median condition number $1418.7$, $19.6\%$ boundary collapses, and a flat five-log-unit profile-likelihood ridge. Enforcing the dynamic electro-thermal invariant with thermal, rate, and ohmic-step sensing raises median minimum singular value $7.26\times$, lowers condition number $4.76\times$, and cuts boundary hits to $3.08\%$. This formulation preserves $0.599\%$ voltage and $0.827\,^\circ\mathrm{C}$ thermal accuracy, while tracking capacity fade ($\rho_S\in[0.970,0.993]$) and unseen electrochemical impedance ($\rho_S\in[0.735,0.978]$).
+\end{abstract}
+\begin{IEEEkeywords}inverse boundary-value problem, battery kinetics, local identifiability, Fisher information, branch certificate, lithium-ion aging.\end{IEEEkeywords}
+
+\section{Introduction}
+Internal reaction kinetics inside a porous lithium-ion electrode cannot normally be probed as directly as terminal voltage. Electrochemical operation couples species transport, charge transfer, polarization, and heat generation, so parameter recovery depends on both the governing equations and the sensor channels available to constrain them. Modern diagnostic pipelines combine terminal voltage, surface temperature, or physics-guided surrogates to infer hidden kinetic and transport coefficients \cite{aiello2025,chen2025,pineapple2026,li2026battery}. Close agreement between a predicted curve and a measured trace, however, does not prove that hidden parameters have been determined uniquely. When distinct kinetic and ohmic combinations yield nearly indistinguishable output trajectories, smooth regression residuals hide severe local non-identifiability.
+
+This study addresses two coupled scientific questions. First, consider a nonlinear coupled concentration--temperature boundary-value model of a reactive battery slab. Can one terminal voltage scalar identify two coefficients of a spatial kinetic attenuation field, and which branch and regularity hypotheses let an independent thermal observable restore local identifiability? Second, do the same structural rank obstructions, flat profile-likelihood ridges, and invariant-based restorations persist under modern inverse baselines and across real lithium-ion aging cycles measured on physical 18650 cells?
+
+Recent battery literature separates forward solver advances from experimental calibration. Ramkrishna and Gandhi formulated an operator-based forward treatment for nonlinear battery boundary-value problems under imposed current \cite{ramkrishna2025}. Trivella et al. calibrated coupled electrochemical--thermal pouch-cell models from noninvasive signals \cite{aiello2025}, while Chen et al. showed through global sensitivity screening that measurement types and operating regimes dictate which parameters remain accessible \cite{chen2025}. Physics-informed neural and differentiable circuit frameworks further optimize internal parameters from terminal records \cite{pineapple2026,dpinn2026,lin2026}. Those contributions motivate a transparent mathematical and empirical certificate that separates structural measurement sufficiency from estimator choice and finite-noise variance.
+
+Three main findings organize this work. First, an exact affine state invariant connects concentration and temperature across shared reaction sources. That invariant yields a conditional maximum-principle uniqueness theorem on monotone branches while proving that one scalar voltage channel cannot yield a regular two-parameter local inverse. Second, controlled boundary-value benchmarks test five modern inverse estimators across four noise levels ($\sigma\in\{0.1\%,0.5\%,1.0\%,2.0\%\}$). Those runs show that measurement rank dominates accuracy at low and moderate noise, whereas branch and invariant constraints remove inadmissible high-noise excursions without adding prior-centered bias on shifted operating points. Third, empirical validation spans 616 held-out real discharge cycles from four NASA Prognostics Center of Excellence (PCoE) 18650 cells \cite{saha2007nasa,saha2009tim}, confirming the smooth-fit non-identifiability paradox in hardware data. Enforcing the shared-source electro-thermal invariant with multi-sensor measurements restores conditioning and tracks unseen electrochemical impedance spectroscopy (EIS) degradation, while transparently reporting the remaining lumped-to-three-dimensional thermal modeling gap.
+
+\section{Related Work and Scientific Positioning}
+\subsection{Electrochemical Boundary-Value Models}
+Porous-electrode modeling connects species diffusion and nonlinear charge transfer, originating in the Doyle--Fuller--Newman framework \cite{doyle1993} and continuing through reduced-order cycling models \cite{santhanagopalan2006} and asymptotic single-particle derivations with electrolyte dynamics \cite{marquis2019}. The operator-theoretic treatment of Ramkrishna and Gandhi \cite{ramkrishna2025} resolves galvanostatic forward boundary-value systems, whereas parameter-transfer studies map coefficients between full-order and reduced formulations \cite{haridasan2026}. Reliable forward convergence is necessary to make sensitivity derivatives trustworthy, yet accurate forward integration alone never settles inverse parameter uniqueness.
+
+\subsection{Inverse Estimation and Sensor Diversity}
+Noninvasive joint electro-thermal identification on physical cells \cite{aiello2025} and Fisher-information observability analyses of electrochemical models \cite{forman2012,moura2017,bizeray2019} established that parameter grouping and input excitation strongly govern practical identifiability. Global sensitivity studies confirm that adding thermal or transient signals reshapes accessible parameter subspaces \cite{chen2025,fub2025,xu2026}. Recent algorithmic schemes span physics-informed neuro-evolution \cite{pineapple2026}, improved physics-informed neural networks \cite{li2026battery,dpinn2026,lin2026,jang2026}, multi-curve voltage mining \cite{applied2026}, hierarchical least-squares/evolutionary calibration \cite{dong2025}, and multistage simplified electrochemical identification \cite{yuensm2025}. Related studies cover equivalent-circuit aging benchmarks \cite{sun2025}, asynchronous electro-thermal coupling \cite{energy2025}, spatiotemporal state-of-charge estimation \cite{dou2025}, and dual voltage--impedance objectives \cite{chang2026}. Two-dimensional semilinear PDE thermal observers \cite{ge2026} and multiphysics aging synthesis \cite{multiphy2026} further highlight spatial thermal complexity. As summarized in Table~\ref{tab:i001closest}, adding a second physical sensor improves local identifiability only when the new sensitivity direction is transverse to the existing voltage gradient rather than collinear with the same total overpotential.
+
+\subsection{Identifiability Theory and Nonlinear Transport Context}
+Classical inverse-problem theory separates parameter directions constrained by data Jacobians from null-space directions stabilized only by regularization penalties \cite{engl1996,kaipio2005,tarantola2005}. Recent constitutive-relation analysis emphasizes the information bottleneck imposed by indirect PDE observations \cite{ju2026}. Related work spans nonlinear continuum concentration--temperature transport \cite{tuanthermal2025}, analytical dispersive PDE solutions \cite{tuanzamp2025}, bounded-perturbation discrete scheduling \cite{tuan2026slotguard}, perturbed summary communication under restricted access \cite{tuan2026fedpuc}, and structural-prior failure boundaries \cite{tuan2026failure}. Those studies similarly distinguish satisfying a forward operator from certifying parameter recovery under sparse observables. Building directly on the public NASA PCoE 18650 aging repository \cite{saha2007nasa,saha2009tim}, the present work connects rigorous local branch-identifiability certificates to reproducible multi-baseline and real-cell empirical verification.
+
+\begin{table*}[ht!]
+\centering\footnotesize
+\caption{Observation-access comparison across closely related inverse-model studies. Cross-study error values are not compared directly because constitutive equations and hardware test protocols differ.}
+\label{tab:i001closest}\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{p{.17\textwidth}p{.24\textwidth}p{.31\textwidth}p{.17\textwidth}}\toprule
+Source & Physical or computational object & Principal access and outcome studied & Relation to this work\\\midrule
+Aiello et al. (2025) \cite{aiello2025} & Electrochemical--thermal pouch-cell model & Noninvasive voltage and temperature calibration & Experimental calibration context\\
+Chen et al. (2025) \cite{chen2025} & Coupled electrochemical--thermal model & Global screening of parameter sensitivity & Sensitivity-screening context\\
+Dong et al. (2025) \cite{dong2025} & Hierarchical electro-thermal cell model & Measured voltage and temperature fitting & Practical fitting context\\
+Yu et al. (2025) \cite{yuensm2025} & Simplified electrochemical model & Multistage non-destructive identification & Alternative staged solver\\
+Xu et al. (2026) \cite{xu2026} & Coupled electro-thermal battery model & Global sensitivity and multi-objective search & Global screening vs. local rank\\
+Chang et al. (2026) \cite{chang2026} & Multiphysics voltage--impedance model & Joint voltage and impedance fitting & Alternative sensor modality\\
+Present study & Coupled BVP plus four NASA 18650 cells & Exact invariant, branch rank certificate, 5 inverse baselines, 616 real cycles and unseen EIS check & Unified theory, baselines, and real-cell audit\\\bottomrule
+\end{tabular}\end{table*}
+
+\section{Mathematical Model, Observation Operators, and Sensitivity}
+\subsection{Coupled State Equations}
+Let $x\in[0,1]$ denote a dimensionless through-thickness electrode slab coordinate, with normalized concentration $c(x)>0$ and normalized temperature rise $\theta(x)$. The hidden spatial kinetic attenuation field is parameterized by two real coefficients in Equation~\eqref{eq:beta},
+\begin{equation}\beta(x;\mathbf{p})=\exp\!\left(p_0+p_1(2x-1)\right),\quad \mathbf{p}=(p_0,p_1)^\top.\label{eq:beta}\end{equation}
+Using $\beta$ from Equation~\eqref{eq:beta}, the coupled nonlinear reaction source is $r(x,c,\theta;\mathbf{p})=\beta(x;\mathbf{p})c\exp(\gamma\theta)$, governing the steady boundary-value system in Equations~\eqref{eq:bc} and \eqref{eq:bt}:
+\begin{align}c''-\Da\, r(x,c,\theta;\mathbf{p})&=0,\label{eq:bc}\\
+\kappa\theta''+\Br\Da\, r(x,c,\theta;\mathbf{p})&=0.\label{eq:bt}\end{align}
+Positive dimensionless constants $\Da,\kappa,\Br,$ and $\gamma$ represent reaction rate, thermal conductivity, reaction heat release, and Arrhenius thermal sensitivity, respectively. Fixed mixed boundary operators $\mathcal B_c(c)=b_c$ and $\mathcal B_\theta(\theta)=b_\theta$ represent mass transfer at the separator ($x=0$), impermeability at the current collector ($x=1$), and convective wall cooling. Parameter differentiation holds boundary data fixed. The exponential basis guarantees $\beta>0$ and separates mean kinetic amplitude $p_0$ from spatial asymmetry $p_1$ via the centered mode $2x-1$.
+
+\subsection{Terminal Voltage Law and Observation Maps}
+Terminal voltage combines a Nernst-like logarithmic concentration term with symmetric Butler--Volmer activation in Equations~\eqref{eq:voltage} and \eqref{eq:i0}:
+\begin{align}V(\mathbf{p})&=V_0+\nu\log c(0;\mathbf{p})-\eta_0\operatorname{asinh}\!\left(\frac{j_0}{2i_0(\mathbf{p})}\right)-R_\Omega j_0,\label{eq:voltage}\\
+i_0(\mathbf{p})&=\beta(0;\mathbf{p})c(0;\mathbf{p})e^{\gamma\theta(0;\mathbf{p})},\label{eq:i0}\end{align}
+with normalized constants $\nu=0.0591$ and $\eta_0=0.075$. The two observation designs compare scalar terminal voltage $G_V(\mathbf{p})=V(\mathbf{p})$ against the paired voltage--thermal operator in Equation~\eqref{eq:obs}:
+\begin{equation}G_2(\mathbf{p})=\begin{bmatrix}V(\mathbf{p})\\ \theta(x_s;\mathbf{p})\end{bmatrix},\qquad x_s\in(0,1).\label{eq:obs}\end{equation}
+Interior concentration is reserved strictly for held-out state checking and never supplied to the inverse estimator.
+
+\subsection{Admissible Solution Branch and Sensitivity Geometry}
+Write $u=(c,\theta)$ and collect Equations~\eqref{eq:bc}--\eqref{eq:bt} with boundary conditions as $\mathcal F(u,\mathbf{p})=0$. On any regular branch where the linearization $D_u\mathcal F(u_*,\mathbf{p}_*)$ is invertible, the implicit-function theorem defines a smooth state map $u(\mathbf{p})$ and the $2\times2$ observation Jacobian in Equation~\eqref{eq:S}:
+\begin{equation}S(\mathbf{p})=D_{\mathbf{p}}G_2(\mathbf{p})\in\R^{2\times2}.\label{eq:S}\end{equation}
+Decomposing $G_2=\mathcal H\circ\mathcal U\circ B$ into coefficient map $B:\mathbf{p}\mapsto\beta(\cdot;\mathbf{p})$, nonlinear BVP solver $\mathcal U$, and measurement readout $\mathcal H$ yields the chain rule in Equation~\eqref{eq:chain} and the Schur complement form in Equation~\eqref{eq:schur_new}:
+\begin{align}D_{\mathbf{p}}G_2&=D_u\mathcal H\,D_{\beta}\mathcal U\,D_{\mathbf{p}}B+D_{\mathbf{p}}^{\rm explicit}\mathcal H,\label{eq:chain}\\
+D_{\mathbf{p}} G_2&=\mathcal H_{\mathbf{p}}-\mathcal H_u(\mathcal F_u)^{-1}\mathcal F_{\mathbf{p}}.\label{eq:schur_new}\end{align}
+The explicit term $\mathcal H_{\mathbf{p}}$ in Equations~\eqref{eq:chain} and \eqref{eq:schur_new} arises directly because exchange current $i_0(\mathbf{p})$ depends explicitly on $\beta(0;\mathbf{p})$, whereas $\theta(x_s;\mathbf{p})$ depends on $\mathbf{p}$ exclusively through the coupled BVP operator. Writing the two rows of $S$ as $g^\top=\nabla_{\mathbf{p}}V$ and $h^\top=\nabla_{\mathbf{p}}\theta(x_s)$ gives the signed sensitivity area in Equation~\eqref{eq:cross}:
+\begin{equation}S=\begin{pmatrix}g_0&g_1\\h_0&h_1\end{pmatrix},\quad \det S=g_0h_1-g_1h_0.\label{eq:cross}\end{equation}
+Linear independence of $g$ and $h$ requires $\det S\ne0$ in Equation~\eqref{eq:cross}; adding a second observable nearly parallel to $g$ leaves the determinant near zero and fails to restore practical conditioning.
+
+\subsection{Local Stability, Perturbation Bounds, and Regularization}
+At a regular point $\mathbf{p}_*$ with $S_*=D_{\mathbf{p}}G_2(\mathbf{p}_*)$ and $s_*=\sigmin(S_*)>0$, Taylor expansion gives Equation~\eqref{eq:localremainder_new},
+\begin{equation}G_2(\mathbf{p}_*+h)-G_2(\mathbf{p}_*)=S_*h+r(h),\quad \norm{r(h)}=o(\norm{h}),\label{eq:localremainder_new}\end{equation}
+which yields the local inverse-Lipschitz bound in Equation~\eqref{eq:localbound_new} whenever $\norm{r(h)}\le(s_*/2)\norm{h}$:
+\begin{equation}\norm{G_2(\mathbf{p}_*+h)-G_2(\mathbf{p}_*)}\ge\frac{s_*}{2}\norm{h}.\label{eq:localbound_new}\end{equation}
+For observations with positive-definite noise covariance $\Sigma$, weighted misfit takes the generalized least-squares form in Equation~\eqref{eq:gls_new}:
+\begin{equation}\Phi(\mathbf{p})=\bigl(G_2(\mathbf{p})-y\bigr)^\top\Sigma^{-1}\bigl(G_2(\mathbf{p})-y\bigr).\label{eq:gls_new}\end{equation}
+Implicit state differentiation satisfies Equation~\eqref{eq:IFTstate}, while any computed Jacobian $\widehat S=S+E$ obeys Weyl's perturbation inequality in Equation~\eqref{eq:weyl}:
+\begin{align}u_j&=-(D_u\mathcal F)^{-1}D_{p_j}\mathcal F,\label{eq:IFTstate}\\
+|\sigmin(\widehat S)-\sigmin(S)|&\le\norm{E}_2.\label{eq:weyl}\end{align}
+By Equation~\eqref{eq:IFTstate}, near-singular state linearizations destabilize sensitivities regardless of sensor count. By Equation~\eqref{eq:weyl}, a computed singular value certifies rank only when discretization and finite-difference errors stay strictly below $\sigmin(\widehat S)$. Under scalar voltage access, adding a Tikhonov penalty creates a positive-definite regularized Hessian $gg^\top+\lambda_{\mathrm{reg}}I$, yet the second positive eigenvalue comes solely from the prior penalty rather than from physical measurement information \cite{engl1996,kaipio2005}.
+
+\section{State Invariant, Branch Uniqueness, and Identifiability Theory}
+\subsection{Affine State Invariant and Conditional Branch Uniqueness}
+\begin{proposition}[Coupled-state invariant]\label{prop:inv}
+Every twice-differentiable solution of Equations~\eqref{eq:bc}--\eqref{eq:bt} satisfies $w''=0$ for $w(x)=\theta(x)+\lambda c(x)$, where $\lambda=\Br/\kappa$. Consequently, $w(x)=a+bx$ on $[0,1]$.
+\end{proposition}
+\begin{proof}
+Multiplying Equation~\eqref{eq:bc} by $\lambda=\Br/\kappa$ and adding Equation~\eqref{eq:bt} divided by $\kappa$ cancels the shared nonlinear reaction source $\Da\, r$ identically, giving $(\theta+\lambda c)''=0$. Integrating twice yields $w(x)=a+bx$ without linearization or small-reaction assumptions.
+\end{proof}
+Substituting $\theta=w-\lambda c$ reduces Equations~\eqref{eq:bc}--\eqref{eq:bt} to the scalar equation in Equation~\eqref{eq:red} with concentration derivative in Equation~\eqref{eq:mon}:
+\begin{align}c''&=F(x,c;\mathbf{p},w):=\Da\,\beta(x;\mathbf{p})e^{\gamma w(x)}c\,e^{-\gamma\lambda c},\label{eq:red}\\
+\partial_cF&=\Da\,\beta e^{\gamma w-\gamma\lambda c}(1-\gamma\lambda c).\label{eq:mon}\end{align}
+Because $\partial_cF$ in Equation~\eqref{eq:mon} changes sign at $c=(\gamma\lambda)^{-1}$, strict positivity alone is insufficient for monotonicity; the upper concentration ceiling $(\gamma\lambda)^{-1}$ defines the admissible monotone branch.
+
+\begin{theorem}[Uniqueness on a fixed-invariant Dirichlet branch]\label{th:branch}
+Fix $\mathbf{p}$, an affine function $w$, and endpoint values $c(0),c(1)$. Suppose two $C^2$ solutions of Equation~\eqref{eq:red} stay in a common interval $0<c_-\le c(x)\le c_+<(\gamma\lambda)^{-1}$. Then the two solutions coincide everywhere on $[0,1]$.
+\end{theorem}
+\begin{proof}
+Let $z=c_1-c_2$. Applying the integral mean-value theorem to Equation~\eqref{eq:red} yields $z''-q(x)z=0$ with $z(0)=z(1)=0$ and strictly positive coefficient in Equation~\eqref{eq:q}:
+\begin{equation}q(x)=\int_0^1\partial_cF\bigl(x,c_2(x)+tz(x)\bigr)\,dt>0.\label{eq:q}\end{equation}
+Any positive interior maximum of $z$ would satisfy $z''\le0$, contradicting $z''=q(x)z>0$ from Equation~\eqref{eq:q}; a negative interior minimum gives the opposite contradiction. Equivalently, multiplying by $z$ and integrating by parts gives Equation~\eqref{eq:energycmp},
+\begin{equation}\int_0^1zz''dx-\int_0^1q(x)z^2dx=0,\label{eq:energycmp}\end{equation}
+whose coerced form $-\int_0^1(z')^2dx-\int_0^1qz^2dx=0$ forces $z\equiv0$.
+\end{proof}
+Because mixed concentration--thermal boundary conditions allow $w(x)$ and endpoint traces to vary with $\mathbf{p}$, Theorem~\ref{th:branch} establishes uniqueness conditionally on a fixed affine invariant and Dirichlet trace rather than globally across arbitrary mixed-boundary folds. For a forced comparison residual $z''-q(x)z=f$ with homogeneous Dirichlet traces and $q\ge0$, testing against $-z$ yields Equation~\eqref{eq:i001energyforced} and the Poincar\'e stability estimates in Equations~\eqref{eq:i001energybound1}--\eqref{eq:i001energybound}:
+\begin{align}
+\int_0^1 |z'|^2dx+\int_0^1q|z|^2dx&=-\int_0^1fz\,dx,\label{eq:i001energyforced}\\
+\norm{z'}_{L^2(0,1)}&\le\norm{f}_{H^{-1}(0,1)},\label{eq:i001energybound1}\\
+\norm{z}_{L^2(0,1)}&\le\pi^{-1}\norm{f}_{H^{-1}(0,1)}.\label{eq:i001energybound}
+\end{align}
+
+\subsection{Sensitivity Equations and Local Rank Certificates}
+Differentiating Equations~\eqref{eq:bc}--\eqref{eq:bt} with respect to $p_j$ ($j\in\{0,1\}$, $\psi_0=1$, $\psi_1=2x-1$) gives Equations~\eqref{eq:sc} and \eqref{eq:st}, where $r_c=\beta e^{\gamma\theta}$ and $r_\theta=\gamma r$:
+\begin{align}c_j''-\Da\bigl(r_c c_j+r_\theta\theta_j+r\psi_j\bigr)&=0,\label{eq:sc}\\
+\kappa\theta_j''+\Br\Da\bigl(r_c c_j+r_\theta\theta_j+r\psi_j\bigr)&=0.\label{eq:st}\end{align}
+Differentiating Proposition~\ref{prop:inv} confirms $(\theta_j+\lambda c_j)''=0$ as an exact sensitivity check. Writing $s=j_0/(2i_0)$, terminal voltage derivatives follow Equations~\eqref{eq:vj} and \eqref{eq:logi}:
+\begin{align}\partial_{p_j}V&=\frac{\nu c_j(0)}{c(0)}+\eta_0\frac{s}{\sqrt{1+s^2}}\partial_{p_j}\log i_0,\label{eq:vj}\\
+\partial_{p_j}\log i_0&=\psi_j(0)+\frac{c_j(0)}{c(0)}+\gamma\theta_j(0).\label{eq:logi}\end{align}
+
+\begin{proposition}[One scalar channel cannot be regularly invertible]\label{prop:one}
+On an open subset of $\R^2$, the scalar map $G_V$ cannot possess a differentiable two-sided local inverse with full-rank derivative, because $D_{\mathbf{p}}G_V\in\R^{1\times2}$ has rank at most one.
+\end{proposition}
+\begin{proof}
+A differentiable left inverse would require the derivative of the inverse composed with $D_{\mathbf{p}}G_V$ to equal the $2\times2$ identity matrix, contradicting $\mathrm{rank}(D_{\mathbf{p}}G_V)\le1$.
+\end{proof}
+
+\begin{theorem}[Local two-channel certificate]\label{th:rank}
+Assume a regular state branch at $\mathbf{p}_*$, differentiability of Equations~\eqref{eq:voltage}--\eqref{eq:obs}, and $\det S(\mathbf{p}_*)\ne0$. Then $G_2$ has a differentiable local inverse near $\mathbf{p}_*$, so $\mathbf{p}$ is locally identifiable within the declared branch.
+\end{theorem}
+\begin{proof}
+Invertibility of $D_u\mathcal F$ gives a differentiable state map $u(\mathbf{p})$ via the implicit-function theorem, making $G_2:\R^2\to\R^2$ continuously differentiable. Nonsingularity of $S(\mathbf{p}_*)$ invokes the inverse-function theorem, yielding open neighborhoods on which $G_2$ is bijective with differentiable inverse.
+\end{proof}
+
+\begin{corollary}[Linearized noise amplification]\label{cor:noise}
+Near a regular nonsingular point, observation error $\delta y$ induces parameter error $\delta\mathbf{p}=S^{-1}\delta y+O(\norm{\delta y}^2)$, satisfying $\norm{\delta\mathbf{p}}\le\sigmin(S)^{-1}\norm{\delta y}+O(\norm{\delta y}^2)$.
+\end{corollary}
+
+\begin{proposition}[Quantitative sufficient condition for regional injectivity]\label{prop:i001twopoint}
+Let $D\subset\R^2$ be convex with $G_2\in C^1(D;\R^2)$, and fix $S_*$ with $\sigmin(S_*)=s_*>0$. If $\sup_{\mathbf{p}\in D}\norm{DG_2(\mathbf{p})-S_*}_2\le\delta<s_*$, then every $\mathbf{p},\mathbf{q}\in D$ satisfy Equation~\eqref{eq:i001twopoint}:
+\begin{equation}\norm{G_2(\mathbf{p})-G_2(\mathbf{q})}_2\ge(s_*-\delta)\norm{\mathbf{p}-\mathbf{q}}_2.\label{eq:i001twopoint}\end{equation}
+Hence $G_2$ is injective on $D$ with inverse Lipschitz constant at most $(s_*-\delta)^{-1}$.
+\end{proposition}
+\begin{proof}
+Setting $h=\mathbf{p}-\mathbf{q}$, the fundamental theorem of calculus gives $G_2(\mathbf{p})-G_2(\mathbf{q})=S_*h+\int_0^1[DG_2(\mathbf{q}+th)-S_*]h\,dt$. Applying the reverse triangle inequality yields Equation~\eqref{eq:i001twopoint}, proving injectivity and the inverse Lipschitz bound.
+\end{proof}
+
+\begin{proposition}[Unidentified additive thermal bias]\label{prop:i001bias}
+Let $G_2(\mathbf{p})=(V(\mathbf{p}),\theta(\xi;\mathbf{p}))^\top$ be $C^1$ near $\mathbf{p}_*$ with $\nabla_{\mathbf{p}}V(\mathbf{p}_*)\ne0$. Augmenting with an unknown additive temperature offset $b$ in Equation~\eqref{eq:i001bias},
+\begin{equation}\widetilde G(\mathbf{p},b)=\bigl(V(\mathbf{p}),\theta(\xi;\mathbf{p})+b\bigr)^\top,\label{eq:i001bias}\end{equation}
+prevents unique local recovery of $\mathbf{p}$ from $\widetilde G$, even when $D_{\mathbf{p}}G_2(\mathbf{p}_*)$ is nonsingular.
+\end{proposition}
+\begin{proof}
+By the regular level-set theorem, $V(\mathbf{p})=V(\mathbf{p}_*)$ contains a nonconstant smooth curve $\mathbf{p}(t)$ through $\mathbf{p}_*$. Defining $b(t)=b_*+\theta(\xi;\mathbf{p}_*)-\theta(\xi;\mathbf{p}(t))$ holds $\widetilde G(\mathbf{p}(t),b(t))$ constant, rendering nearby parameters indistinguishable.
+\end{proof}
+
+For independent voltage and thermal noise standard deviations $\tau_V,\tau_T>0$, the Fisher information matrix in Equation~\eqref{eq:i001noisegeometry},
+\begin{equation}I=\frac{gg^\top}{\tau_V^2}+\frac{hh^\top}{\tau_T^2},\qquad \det I=\frac{(g_0h_1-g_1h_0)^2}{\tau_V^2\tau_T^2},\label{eq:i001noisegeometry}\end{equation}
+remains positive definite iff $g$ and $h$ are linearly independent, while approaching rank one as thermal noise $\tau_T\to\infty$. Operational certification combines admissibility, residual fidelity, invariant conservation, and sensitivity rank into the conjunctive tuple in Equation~\eqref{eq:cert}:
+\begin{equation}\mathcal C(\mathbf{p})=\bigl(\min_xc,\max_xc,\norm{\mathcal F},\norm{\mathcal B},\sigmin(S),\norm{w''}\bigr).\label{eq:cert}\end{equation}
+
+\section{Computational Protocol and Three-Layer Verification}
+The three-layer architecture in Figure~\ref{fig:pipeline} links analytical branch theory, multi-solver boundary-value stress testing, and real lithium-ion aging validation. The first layer checks exact coupled-state solutions across three independent numerical discretizations: SciPy's collocation solver \cite{virtanen2020}, an independent initial-value shooting root-finder \cite{nocedal2006}, and a 20th-order Chebyshev pseudospectral Newton solver. The Chebyshev solver supports rapid exact-likelihood Bayesian and branch-constrained inversion. Independent discretization controls numerical solver error without mixing forward convergence with experimental model truth.
+
+\begin{figure*}[ht!]
+\centering\includegraphics[width=\textwidth]{fig1.pdf}
+\caption{Physical mechanism and three-layer verification architecture. (a) Coupled electrode slab ($x\in[0,1]$) showing convex concentration $c(x)$, concave thermal rise $\theta(x)$, exact affine invariant $w=\theta+\lambda c$, terminal voltage $V(\mathbf{p})$, and thermal sensor $\theta(x_s)$. (b) Reduced reaction rate $F(c)$ illustrating the admissible monotone branch ($0<c<(\gamma\lambda)^{-1}=50$, Theorem~\ref{th:branch}) versus the fold-risk region. (c) Level-set geometry showing how a transverse thermal contour breaks the rank-one voltage ridge (Proposition~\ref{prop:one} versus Theorem~\ref{th:rank}). Bottom row: orthogonal progression from analytical certificates through multi-solver BVP noise-stress tests to 616 held-out NASA 18650 aging cycles.}
+\label{fig:pipeline}
+\end{figure*}
+
+The second layer evaluates finite-noise recovery on the coupled BVP. First, the baseline synthetic protocol compares nonlinear full-model inversion, a matched-observation local-linear control, and an underdetermined voltage-only ridge control. That protocol spans 20 nominal seeds and 40 out-of-distribution (OOD) truth/seed cases (4 held-out truth settings $\times$ 10 seeds). Second, a dedicated modern inverse-problem benchmark compares five estimators: voltage-only ridge, unconstrained nonlinear least squares (NLS), cross-validated Tikhonov ridge, Bayesian Laplace-preconditioned Metropolis--Hastings Markov-chain Monte Carlo (MCMC-MAP), and the proposed branch-constrained invariant estimator (BC-Inv). These estimators run across four relative sensor noise levels $\sigma\in\{0.1\%,0.5\%,1.0\%,2.0\%\}$ with 100 paired realizations per noise level (4 truth regimes $\times$ 25 seeds). Ridge penalties are tuned strictly on a separate calibration split to avoid test leakage.
+
+The third layer transfers the invariant and sensitivity-rank methodology to physical battery hardware using four commercial 18650 lithium-ion cells from the public NASA Ames PCoE aging dataset (cells B0005, B0006, B0007, and B0018). The dataset provides 636 total constant-current 2\,A discharge cycles at $24\,^\circ\mathrm{C}$ ambient temperature \cite{saha2007nasa,saha2009tim}, and raw files are verified cryptographically via SHA-256 checksums. Strictly within Cycles 1--5 of each cell (zero future-cycle leakage), calibration fits a baseline open-circuit voltage profile $U_{\mathrm{ocv}}(z)$ and lumped thermal parameters. The passive cooling constant $\tau_{\mathrm{th}}$ is extracted from zero-current post-discharge relaxation tails when present (else nominal chamber constant $900\,\mathrm{s}$), and inverse heat capacity $\beta_{\mathrm{th}}=C_{\mathrm{th}}^{-1}$ is fitted via linear energy-balance regression. All remaining 616 discharge cycles ($k\ge6$) serve as held-out evaluation trajectories. Independent AC electrochemical impedance spectroscopy (EIS) measurements ($R_e$ and $R_{\mathrm{ct}}$) recorded between discharge cycles are never supplied to any calibration or inverse estimator and are reserved exclusively for post-hoc physical validation.
+
+\section{Baseline Boundary-Value Grid, Nominal, and OOD Results}
+\subsection{25-Point Sensitivity Grid and Admissibility Verification}
+Collocation and independent shooting agree to a maximum absolute state discrepancy of $4.449\times10^{-10}$ across the baseline protocol (Table~\ref{tab:cert}). Every node in the 25-point Cartesian grid ($p_0\in[-0.40,0.00]$, $p_1\in[-0.40,0.60]$; Table~\ref{tab:full25_i001}) retains numerical rank two under paired $(V,\theta(x_s))$ sensing and rank one under scalar voltage alone. Smallest singular values span from $2.672\times10^{-4}$ at $(-0.40,0.60)$ to $4.134\times10^{-3}$ at $(0.00,-0.40)$, with median $2.340\times10^{-3}$. Slab concentration remains strictly within $1.2880\le c(x)\le1.9770$, well below the monotonicity threshold $(\gamma\lambda)^{-1}=50$, while the affine-invariant range stays below $2.857\times10^{-2}$. As illustrated in Figure~\ref{fig:gridmap}, conditioning weakens systematically toward negative $p_0$ and positive $p_1$, where kinetic attenuation concentrates away from the separator.
+
+\begin{table}[ht!]\centering\footnotesize
+\caption{Baseline local-certificate verification summary on the 25-point parameter grid.}
+\label{tab:cert}
+\begin{tabular}{lr}\toprule
+Quantity & Evaluated value\\\midrule
+Collocation vs. shooting max discrepancy & $4.449\times10^{-10}$\\
+Evaluated grid points & 25\\
+Paired $(V,\theta_s)$ numerical rank (all points) & 2\\
+Scalar voltage-only rank (all points) & 1\\
+Minimum $\sigma_{\min}(S)$ across grid & $2.672\times10^{-4}$\\
+Median $\sigma_{\min}(S)$ across grid & $2.340\times10^{-3}$\\
+Concentration bounds $[c_{\min},c_{\max}]$ & $[1.2880,\,1.9770]$\\
+Monotonicity threshold $(\gamma\lambda)^{-1}$ & 50\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table*}[ht!]
+\centering\footnotesize
+\caption{Complete 25-point local sensitivity and branch-admissibility diagnostics. Each row is one deterministic grid evaluation; all paired Jacobians attain rank two while scalar voltage Jacobians remain rank one.}
+\label{tab:full25_i001}\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{rrrrrrr|rrrrrrr}\toprule
+ID & $p_0$ & $p_1$ & $\sigma_{\min}(S)$ & $\min_x c$ & $\max_x c$ & $\Delta w$ & ID & $p_0$ & $p_1$ & $\sigma_{\min}(S)$ & $\min_x c$ & $\max_x c$ & $\Delta w$\\\midrule
+0 & $-0.40$ & $-0.40$ & 0.002076 & 1.2880 & 1.4270 & 0.00935 & 13 & $-0.20$ & 0.35 & 0.001896 & 1.4619 & 1.6154 & 0.01668\\
+1 & $-0.40$ & $-0.15$ & 0.001758 & 1.2943 & 1.4179 & 0.00969 & 14 & $-0.20$ & 0.60 & 0.001374 & 1.5190 & 1.6697 & 0.01912\\
+2 & $-0.40$ & 0.10 & 0.001353 & 1.3095 & 1.4222 & 0.01039 & 15 & $-0.10$ & $-0.40$ & 0.003528 & 1.4623 & 1.6965 & 0.01636\\
+3 & $-0.40$ & 0.35 & 0.000857 & 1.3349 & 1.4406 & 0.01151 & 16 & $-0.10$ & $-0.15$ & 0.003258 & 1.4739 & 1.6845 & 0.01694\\
+4 & $-0.40$ & 0.60 & 0.000267 & 1.3728 & 1.4753 & 0.01315 & 17 & $-0.10$ & 0.10 & 0.002912 & 1.5015 & 1.6964 & 0.01818\\
+5 & $-0.30$ & $-0.40$ & 0.002510 & 1.3355 & 1.5004 & 0.01126 & 18 & $-0.10$ & 0.35 & 0.002493 & 1.5484 & 1.7344 & 0.02020\\
+6 & $-0.30$ & $-0.15$ & 0.002208 & 1.3431 & 1.4904 & 0.01166 & 19 & $-0.10$ & 0.60 & 0.002007 & 1.6202 & 1.8043 & 0.02325\\
+7 & $-0.30$ & 0.10 & 0.001824 & 1.3614 & 1.4963 & 0.01249 & 20 & 0.00 & $-0.40$ & 0.004134 & 1.5488 & 1.8301 & 0.01985\\
+8 & $-0.30$ & 0.35 & 0.001354 & 1.3921 & 1.5194 & 0.01384 & 21 & 0.00 & $-0.15$ & 0.003878 & 1.5633 & 1.8173 & 0.02056\\
+9 & $-0.30$ & 0.60 & 0.000797 & 1.4384 & 1.5624 & 0.01582 & 22 & 0.00 & 0.10 & 0.003551 & 1.5981 & 1.8343 & 0.02210\\
+10 & $-0.20$ & $-0.40$ & 0.002991 & 1.3926 & 1.5887 & 0.01356 & 23 & 0.00 & 0.35 & 0.003157 & 1.6576 & 1.8847 & 0.02465\\
+11 & $-0.20$ & $-0.15$ & 0.002705 & 1.4019 & 1.5777 & 0.01403 & 24 & 0.00 & 0.60 & 0.002708 & 1.7500 & 1.9770 & 0.02857\\
+12 & $-0.20$ & 0.10 & 0.002340 & 1.4243 & 1.5861 & 0.01504 &  &  &  &  &  &  & \\
+\bottomrule\end{tabular}\end{table*}
+
+\begin{figure*}[ht!]
+\centering\includegraphics[width=\textwidth]{fig2.pdf}
+\caption{Complete 25-point sensitivity and branch-admissibility diagnostics (Table~\ref{tab:full25_i001}). (a) Discrete heatmap of smallest singular values $\sigma_{\min}(S)\times10^3$ confirming rank two everywhere, with the weakest corner highlighted at $(-0.40,0.60)$. (b) Peak concentration $\max_x c(x)$ across all five $p_0$ slices, remaining well inside the $c<50$ monotone region.}
+\label{fig:gridmap}
+\end{figure*}
+
+\subsection{Nominal and Out-of-Distribution Recovery Diagnostics}
+Across 20 nominal noise seeds (Table~\ref{tab:nominal}), the nonlinear two-channel fit achieves held-out concentration RMSE $0.012424$, the lowest among the three controls. By contrast, voltage-only ridge achieves smaller nominal parameter RMSE ($p_0$: $0.024888$, $p_1$: $0.147339$) because the prior penalty pulls underdetermined estimates toward the nominal center. Under 40 OOD truth/seed shifts (Tables~\ref{tab:coord_new} and \ref{tab:oodbytruth_i001}, Figure~\ref{fig:nomood}), that prior advantage reverses sharply. Voltage-only ridge degrades to pooled RMSE $0.305751$ ($p_1$ RMSE $0.428503$), while nonlinear two-channel ($0.184486$) and matched local-linear two-channel ($0.183847$) stay nearly tied. Disaggregating by truth setting reveals that nonlinear fitting recovers amplitude $p_0$ more accurately ($0.037478$ versus $0.074086$), while spatial-gradient error $p_1$ dominates total variance in both methods. These results confirm that structural rank separates observable from unobservable sensor designs without guaranteeing universal superiority of nonlinear fitting over local-linear inversion when curvature is moderate.
+
+\begin{table}[ht!]\centering\footnotesize
+\caption{Nominal reconstruction metrics across 20 noise seeds.}
+\label{tab:nominal}
+\begin{tabular}{lrrr}\toprule
+Method & $p_0$ RMSE & $p_1$ RMSE & Holdout $c$ RMSE\\\midrule
+Nonlinear $(V,T)$ & 0.035591 & 0.236566 & 0.012424\\
+Local linear $(V,T)$ & 0.031724 & 0.231254 & 0.014629\\
+Voltage-only ridge & 0.024888 & 0.147339 & 0.013602\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[ht!]\centering\footnotesize
+\caption{Pooled coordinatewise OOD parameter errors across 40 truth/seed cases.}
+\label{tab:coord_new}
+\begin{tabular}{lrrr}\toprule
+Method & RMSE($p_0$) & RMSE($p_1$) & Pooled RMSE\\\midrule
+Nonlinear $(V,T)$ & 0.037478 & 0.258197 & 0.184486\\
+Local-linear $(V,T)$ & 0.074086 & 0.249220 & 0.183847\\
+Voltage-only ridge & 0.057901 & 0.428503 & 0.305751\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table*}[ht!]\centering\footnotesize
+\caption{Disaggregated OOD parameter errors across the four held-out truth settings ($n=10$ paired realizations per setting).}
+\label{tab:oodbytruth_i001}\setlength{\tabcolsep}{7pt}
+\begin{tabular}{rlrrr|rlrrr}\toprule
+Setting & Method & RMSE($p_0$) & RMSE($p_1$) & Pooled & Setting & Method & RMSE($p_0$) & RMSE($p_1$) & Pooled\\\midrule
+0 & Nonlinear $(V,T)$ & 0.02697 & 0.22321 & 0.15898 & 2 & Nonlinear $(V,T)$ & 0.03550 & 0.16698 & 0.12071\\
+0 & Local-linear $(V,T)$ & 0.11152 & 0.18736 & 0.15417 & 2 & Local-linear $(V,T)$ & 0.06786 & 0.20031 & 0.14955\\
+0 & Voltage-only ridge & 0.02041 & 0.47706 & 0.33764 & 2 & Voltage-only ridge & 0.07650 & 0.37265 & 0.26900\\
+1 & Nonlinear $(V,T)$ & 0.03047 & 0.28956 & 0.20588 & 3 & Nonlinear $(V,T)$ & 0.05198 & 0.32421 & 0.23218\\
+1 & Local-linear $(V,T)$ & 0.05309 & 0.29009 & 0.20853 & 3 & Local-linear $(V,T)$ & 0.04578 & 0.29844 & 0.21350\\
+1 & Voltage-only ridge & 0.03421 & 0.32241 & 0.22926 & 3 & Voltage-only ridge & 0.07727 & 0.51387 & 0.36745\\\bottomrule
+\end{tabular}\end{table*}
+
+\begin{figure*}[ht!]
+\centering\includegraphics[width=\textwidth]{fig3.pdf}
+\caption{Baseline synthetic reconstruction diagnostics (Tables~\ref{tab:nominal}--\ref{tab:oodbytruth_i001}). (a) Nominal 20-seed errors showing lower prior-centered ridge RMSE despite rank deficiency alongside lower nonlinear held-out concentration error. (b) Pooled 40-case OOD RMSE confirming near parity between nonlinear and local-linear two-channel fits ($0.1845$ versus $0.1838$) well below voltage-only ridge ($0.3058$). (c) Coordinatewise breakdown across held-out settings S0--S3 demonstrating that spatial-gradient uncertainty ($p_1$, solid) dominates overall error.}
+\label{fig:nomood}
+\end{figure*}
+
+\subsection{Information-Access Geometry and Sensor Orientation}
+As illustrated in Figure~\ref{fig:geom}, scalar terminal voltage leaves a tangent null space $\delta\mathbf{p}\perp g$ along level-set curves $V(\mathbf{p})=V_*$ (Proposition~\ref{prop:one}). Any uncalibrated thermal bias $b$ restores one-dimensional ambiguity even when a thermal sensor is attached (Proposition~\ref{prop:i001bias}). When calibration is fixed and the thermal sensitivity vector $h=\nabla_{\mathbf{p}}\theta(x_s)$ is transverse to $g$, the signed sensitivity area $|\det S|=\norm{g}\norm{h}|\sin\varphi|$ remains strictly positive, activating Theorem~\ref{th:rank} and the regional inverse-Lipschitz ball of Proposition~\ref{prop:i001twopoint}.
+
+\begin{figure*}[ht!]
+\centering\includegraphics[width=\textwidth]{fig4.pdf}
+\caption{Information-access geometry and Schur sensitivity mechanism computed from the coupled BVP at nominal state $(-0.20,0.10)$. (a) Scalar terminal voltage produces a one-dimensional tangent null space along indistinguishable level-set curves $V(\mathbf{p})=V_*$ (Proposition~\ref{prop:one}); an unknown thermal bias $b$ reintroduces nullity (Proposition~\ref{prop:i001bias}). (b) Adding a transverse calibrated thermal sensor creates nonzero signed area $|\det S|=\norm{g}\norm{h}|\sin\varphi|$ and a local inverse-Lipschitz ball (Theorem~\ref{th:rank} and Proposition~\ref{prop:i001twopoint}).}
+\label{fig:geom}
+\end{figure*}
+
+\section{Modern Inverse-Problem Baselines and Noise-Stress Audit}
+To test branch and invariant constraints against strong modern inverse baselines under realistic sensor noise, a dedicated near-surface coupled BVP stress benchmark is built from Equations~\eqref{eq:beta}--\eqref{eq:obs}. Parameters are set to $\Da=0.40$, $\kappa=1.0$, $\Br=0.04$, and $\gamma=0.50$ (preserving the exact monotonicity bound $(\gamma\lambda)^{-1}=50$), together with separator mass-transfer parameter $\alpha_c=0.35$, $c_{\mathrm{ext}}=1.65$, wall cooling $\mathrm{Bi}=0.05$, and near-surface thermal probe $x_s=0.85$. Three independent forward solvers---20th-order Chebyshev pseudospectral Newton, SciPy collocation, and DOP853 shooting---agree across the parameter box to within $1.91\times10^{-13}$ (Chebyshev vs. collocation) and $8.55\times10^{-13}$ (Chebyshev vs. shooting), while satisfying the affine invariant to $\norm{w''}_\infty\le8.80\times10^{-13}$. At these parameters, local singular values lie in $[1.87\times10^{-3},2.40\times10^{-3}]$ ($\kappa\in[9.1,39.0]$), matching the weak conditioning of the baseline grid.
+
+Five estimators are tested across four relative sensor noise levels $\sigma\in\{0.1\%,0.5\%,1.0\%,2.0\%\}$ scaled to nominal polarization ($0.20$) and peak slab temperature rise ($9.68\times10^{-3}$). Trials span four truth regimes---nominal $(-0.20,0.10)$, weak corner $(-0.40,0.60)$, high activity $(0.00,-0.40)$, and shifted OOD $(-0.35,0.50)$---with 25 paired seeds each ($N=100$ paired inverse problems per noise level). The first two baselines are (1) voltage-only ridge and (2) unconstrained two-channel NLS. The third is (3) two-channel Tikhonov ridge with $\lambda_{\mathrm{reg}}\in\{0.01,1.5,4.0,0.05\}$ selected via cross-validation on a disjoint 20-case calibration set. The fourth is (4) Bayesian Laplace-preconditioned Metropolis--Hastings MCMC-MAP under exact BVP likelihood and prior $\mathcal N(\mathbf{p}_{\mathrm{prior}},\mathrm{diag}(0.45^2,0.55^2))$, yielding 95\% credible intervals. The fifth is (5) the proposed BC-Inv estimator constraining solutions strictly to the certified monotone branch ($0<c<50$, $\norm{w''}_\infty<10^{-6}$, $\sigmin(S)\ge10^{-3}$) without shrinking toward $\mathbf{p}_{\mathrm{prior}}$.
+
+The paired statistics in Table~\ref{tab:bvp_baselines} and Figure~\ref{fig:bvp_stress} report complete performance summaries with 95\% bootstrap confidence intervals (2,000 resamples) and paired Wilcoxon signed-rank tests. Two clear regimes emerge. First, for $\sigma\in\{0.1\%,0.5\%,1.0\%\}$, voltage-only ridge stalls at a structural null-space error floor ($0.0853$--$0.0938$). All four paired two-channel estimators track Corollary~\ref{cor:noise} linearly ($0.0063\to0.0342\to0.0612$), delivering $13.5\times$ lower RMSE at $\sigma=0.1\%$ ($p=3.9\times10^{-14}$), $2.6\times$ lower at $\sigma=0.5\%$ ($p=2.0\times10^{-12}$), and $1.5\times$ lower at $\sigma=1.0\%$ ($p=2.7\times10^{-9}$). In this moderate-noise interior regime, observation rank---not solver choice---governs nearly all accuracy gains. Second, at high sensor noise ($\sigma=2.0\%$), estimator trade-offs separate cleanly. Unconstrained NLS ($0.1372$) and cross-validated Tikhonov ridge ($0.1358$) each suffer $2.0\%$ inadmissible branch excursions that inflate tail error. The proposed BC-Inv estimator eliminates every branch violation ($0.0\%$) and trims pooled RMSE to $0.1260$ ($95\%$ CI $[0.1044,0.1483]$). Because no prior-mean shrinkage is imposed, BC-Inv also preserves the lowest shifted-OOD RMSE ($0.0864$). Bayesian MCMC-MAP achieves the lowest overall pooled RMSE at $\sigma=2.0\%$ ($0.1181$, $0.0\%$ violations) and maintains $87\%$--$90\%$ empirical coverage of the resulting 95\% credible intervals. However, prior shrinkage toward nominal truth causes higher shifted-OOD error ($0.0911$ versus $0.0864$).
+
+\begin{table*}[ht!]\centering\footnotesize
+\caption{Modern inverse-problem baselines on the coupled nonlinear BVP across four sensor noise levels ($N=100$ paired cases per level across four truth regimes). Values report pooled parameter RMSE with 95\% bootstrap CI, shifted-OOD RMSE (T1 and T3), inadmissible branch-violation rate, Bayesian 95\% credible-interval coverage, and paired Wilcoxon $p$-value versus BC-Inv.}
+\label{tab:bvp_baselines}\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}{rlrrrrrr}\toprule
+$\sigma$ & Estimator & Pooled RMSE & 95\% Bootstrap CI & Shifted OOD & Viol. (\%) & CI95 Cov. & $p$ vs. BC-Inv\\\midrule
+0.1\% & V-only Ridge & 0.08527 & $[0.07888,\,0.09171]$ & 0.11184 & 0.0 & -- & $3.90\times10^{-14}$\\
+0.1\% & Unconstrained NLS & 0.00629 & $[0.00549,\,0.00707]$ & 0.00421 & 0.0 & -- & 0.670\\
+0.1\% & Tikhonov Ridge (CV) & 0.00629 & $[0.00549,\,0.00707]$ & 0.00421 & 0.0 & -- & 0.573\\
+0.1\% & Bayesian MCMC-MAP & 0.00621 & $[0.00548,\,0.00689]$ & 0.00429 & 0.0 & 87.0\% & 0.815\\
+0.1\% & BC-Inv (Proposed) & 0.00629 & $[0.00549,\,0.00707]$ & 0.00421 & 0.0 & -- & --\\\midrule
+0.5\% & V-only Ridge & 0.08820 & $[0.08210,\,0.09423]$ & 0.11220 & 0.0 & -- & $2.00\times10^{-12}$\\
+0.5\% & Unconstrained NLS & 0.03420 & $[0.02870,\,0.03978]$ & 0.02232 & 0.0 & -- & 0.718\\
+0.5\% & Tikhonov Ridge (CV) & 0.03418 & $[0.02876,\,0.03960]$ & 0.02226 & 0.0 & -- & 0.962\\
+0.5\% & Bayesian MCMC-MAP & 0.03432 & $[0.02861,\,0.03991]$ & 0.02205 & 0.0 & 90.0\% & 0.259\\
+0.5\% & BC-Inv (Proposed) & 0.03420 & $[0.02870,\,0.03978]$ & 0.02232 & 0.0 & -- & --\\\midrule
+1.0\% & V-only Ridge & 0.09376 & $[0.08762,\,0.09969]$ & 0.11345 & 0.0 & -- & $2.71\times10^{-9}$\\
+1.0\% & Unconstrained NLS & 0.06123 & $[0.05178,\,0.07040]$ & 0.04723 & 0.0 & -- & 0.008\\
+1.0\% & Tikhonov Ridge (CV) & 0.06057 & $[0.05148,\,0.06965]$ & 0.04665 & 0.0 & -- & 0.912\\
+1.0\% & Bayesian MCMC-MAP & 0.06085 & $[0.05167,\,0.07015]$ & 0.04691 & 0.0 & 87.0\% & 0.872\\
+1.0\% & BC-Inv (Proposed) & 0.06122 & $[0.05178,\,0.07039]$ & 0.04723 & 0.0 & -- & --\\\midrule
+2.0\% & V-only Ridge & 0.12216 & $[0.10501,\,0.14465]$ & 0.11636 & 1.0 & -- & 0.203\\
+2.0\% & Unconstrained NLS & 0.13720 & $[0.10665,\,0.17152]$ & 0.08638 & 2.0 & -- & 0.794\\
+2.0\% & Tikhonov Ridge (CV) & 0.13581 & $[0.10596,\,0.16891]$ & 0.08634 & 2.0 & -- & 0.004\\
+2.0\% & Bayesian MCMC-MAP & 0.11811 & $[0.09789,\,0.13843]$ & 0.09106 & 0.0 & 88.0\% & 0.592\\
+2.0\% & BC-Inv (Proposed) & 0.12602 & $[0.10442,\,0.14831]$ & 0.08638 & 0.0 & -- & --\\\bottomrule
+\end{tabular}\end{table*}
+
+\begin{figure*}[ht!]
+\centering\includegraphics[width=\textwidth]{fig5.pdf}
+\caption{Coupled BVP modern inverse-problem benchmark across four noise levels ($N=100$ paired trials per level, Table~\ref{tab:bvp_baselines}). (a) Pooled parameter RMSE with 95\% bootstrap CI exposing the irreducible rank-one floor of voltage-only ridge ($13.5\times$ worse at $\sigma=0.1\%$) versus linear Corollary~\ref{cor:noise} scaling of two-channel estimators. (b) High-noise trade-off at $\sigma=2.0\%$ contrasting overall pooled RMSE, shifted-OOD RMSE (T1 and T3), branch-violation rates, and Bayesian 95\% credible-interval coverage.}
+\label{fig:bvp_stress}
+\end{figure*}
+
+\section{Real Lithium-Ion Battery Empirical Validation (NASA PCoE)}
+\subsection{Mapping Physical Cycling Data to the Coupled Electro-Thermal Framework}
+To test whether the analytical rank obstruction and invariant restoration hold on measured electrochemical hardware, four commercial 18650 lithium-ion cells from the NASA PCoE aging dataset (B0005, B0006, B0007, and B0018) are analyzed. Evaluation spans their full constant-current ($2\,\mathrm{A}$) discharge lifecycles \cite{saha2007nasa,saha2009tim}. Capacity degrades from fresh states ($1.855$--$2.035\,\mathrm{Ah}$, SOH $100\%$) down to aged states ($1.186$--$1.432\,\mathrm{Ah}$, SOH $58.3\%$--$75.8\%$). Surface temperature rises by $14.2$--$17.2\,^\circ\mathrm{C}$ per discharge.
+
+Each active discharge trajectory is sampled over normalized utilization $z(t)=Q(t)/Q_k\in[0.05,0.95]$, with remaining normalized species proxy $c_{\mathrm{eff}}(z)=1-z$ and dimensionless thermal rise $\Delta\theta(t)=(T(t)-T_0)/20\,\mathrm{K}$. The terminal overpotential and lumped thermal dynamics directly mirror Equations~\eqref{eq:beta}--\eqref{eq:i0} via Equations~\eqref{eq:nasa_v}--\eqref{eq:nasa_t}:
+\begin{align}
+V_{\mathrm{pred}}(z)&=U_{\mathrm{ocv}}(z)-\eta_{\mathrm{pol}}(z),\label{eq:nasa_v}\\
+\eta_{\mathrm{pol}}(z)&=R_\Omega|I|+\eta_0\operatorname{asinh}\!\left(\frac{|I|}{2\,i_0(z;\mathbf{p},\Delta\theta)}\right),\label{eq:nasa_eta}\\
+i_0(z;\mathbf{p},\Delta\theta)&=\exp\!\bigl(p_0+p_1(2z-1)\bigr)\sqrt{z(1-z)+\varepsilon_c}\,e^{\gamma\Delta\theta},\label{eq:nasa_i0}\\
+\frac{d(\Delta T)}{dt}&=\beta_{\mathrm{th}}|I|\eta_{\mathrm{pol}}(z)-\frac{\Delta T}{\tau_{\mathrm{th}}},\label{eq:nasa_t}
+\end{align}
+with $\eta_0=0.075\,\mathrm{V}$, $\gamma=0.25$, and $\varepsilon_c=0.02$ in the exchange-current law of Equation~\eqref{eq:nasa_i0}. Because irreversible polarization $\eta_{\mathrm{pol}}$ in Equation~\eqref{eq:nasa_eta} drives both terminal voltage decay in Equation~\eqref{eq:nasa_v} and thermal generation in Equation~\eqref{eq:nasa_t}, integrating Equation~\eqref{eq:nasa_t} yields the dynamic shared-source electro-thermal invariant in Equation~\eqref{eq:nasa_inv}:
+\begin{multline}
+W(t)=\Delta T(t)+\frac{1}{\tau_{\mathrm{th}}}\int_0^t\Delta T(s)\,ds\\
+-\beta_{\mathrm{th}}\int_0^t|I(s)|\bigl(U_{\mathrm{ocv}}-V(s)\bigr)\,ds,\label{eq:nasa_inv}
+\end{multline}
+serving as the real-time dynamic counterpart of Proposition~\ref{prop:inv} up to reversible entropic heating and radial jellyroll gradients. Calibration strictly on Cycles 1--5 yields physically realistic 18650 heat capacities $C_{\mathrm{th}}\in[46.7,56.3]\,\mathrm{J/K}$ and passive cooling constants $\tau_{\mathrm{th}}\in[808.7,1016.6]\,\mathrm{s}$ (Table~\ref{tab:nasa_cells}).
+
+\subsection{Smooth-Fit Non-Identifiability Trap and Multi-Sensor Restoration}
+Across all 616 held-out aging cycles ($k\ge6$), identifying $\mathbf{\phi}=(p_0,p_1,R_\Omega)^\top$ from terminal voltage alone exposes a striking hardware example of the smooth-fit trap (Table~\ref{tab:nasa_cells} and Figure~\ref{fig:nasa_ridge}). Voltage-only nonlinear least squares matches measured discharge curves to $0.285\%$ mean RMSE (maximum $0.623\%$, below $1\%$ on every cycle). However, severe collinearity arises between $R_\Omega$ and $p_0$ in the moderate Tafel regime of Equation~\eqref{eq:nasa_eta}. Median smallest singular value stays at $\sigmin=0.4671$, median condition number reaches $\kappa=1418.7$ ($2868.3$ on cell B0007), and $19.64\%$ of cycles hit parameter box boundaries ($27.6\%$ on B0005). Profile-likelihood scanning on aged cell B0005 (Cycle 143; Figure~\ref{fig:nasa_ridge}(a)) reveals a nearly flat valley across $R_\Omega\in[0.04,0.18]\,\Omega$. Across that valley, voltage RMSE stays within $0.285\%$--$0.391\%$ while inferred kinetic activity $p_0$ drifts across $5.17$ logarithmic units ($176\times$ change in exchange current).
+
+Crucially, adding surface temperature alone ($V+T$) without separating ohmic and kinetic sources yields median $\sigmin=0.4179$ and $\kappa=1954.3$, empirically confirming the theoretical rule of Equation~\eqref{eq:cross}. Because lumped irreversible heat $|I|\eta_{\mathrm{pol}}$ depends on the same total overpotential sum as terminal voltage, a collinear thermal trace fails to collapse the $p_0\leftrightarrow R_\Omega$ ridge. In contrast, the multi-sensor BC-Inv formulation combines terminal voltage, surface temperature, thermal rate $dT/dt$, instantaneous load-step resistance, the dynamic electro-thermal invariant $W(t)$ of Equation~\eqref{eq:nasa_inv}, and admissible monotone kinetic bounds. That formulation collapses the flat profile-likelihood valley into a convex minimum at $R_\Omega=0.110\,\Omega$ (Figure~\ref{fig:nasa_ridge}(a)). Across all cells, BC-Inv lifts median $\sigmin$ by $7.26\times$ to $3.3915$ (Figure~\ref{fig:nasa_ridge}(b)), reduces median $\kappa$ by $4.76\times$ to $297.9$, and lowers boundary hits $6.4\times$ to $3.08\%$ ($0.0\%$ on B0006 and B0018).
+
+\begin{table*}[ht!]\centering\footnotesize
+\caption{Empirical identifiability, thermal accuracy, and unseen physical EIS validation across 616 held-out real NASA PCoE 18650 discharge cycles ($k\ge6$; calibration strictly limited to Cycles 1--5; EIS never used in fitting).}
+\label{tab:nasa_cells}\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrrrrrrrrr}\toprule
+Cell & $n$ & End SOH & $C_{\mathrm{th}}$ & \multicolumn{2}{c}{Fit RMSE} & \multicolumn{2}{c}{Med. $\sigma_{\min}$} & \multicolumn{2}{c}{Med. $\kappa$} & Bound Hits & \multicolumn{2}{c}{BC-Inv $\rho_S$}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){12-13}
+ &  & (\%) & ($\mathrm{J/K}$) & V / BC & T ($^\circ\mathrm{C}$) & V-only & BC-Inv & V-only & BC-Inv & V / BC & SOH & EIS\\\midrule
+B0005 & 163 & 71.38 & 48.37 & 0.25\% / 0.53\% & 0.89 & 0.504 & 3.426 & 1321.1 & 297.8 & 27.6\% / 0.6\% & 0.986 & 0.862\\
+B0006 & 163 & 58.25 & 53.53 & 0.38\% / 0.79\% & 0.78 & 0.865 & 3.541 & 764.7 & 272.0 & 15.3\% / 0.0\% & 0.993 & 0.978\\
+B0007 & 163 & 75.75 & 46.71 & 0.27\% / 0.60\% & 0.95 & 0.230 & 3.388 & 2868.3 & 312.1 & 17.2\% / 11.0\% & 0.970 & 0.960\\
+B0018 & 127 & 72.29 & 56.28 & 0.23\% / 0.45\% & 0.64 & 0.426 & 3.245 & 1561.1 & 298.7 & 18.1\% / 0.0\% & 0.991 & 0.735\\\midrule
+Pooled & 616 & -- & -- & 0.29\% / 0.60\% & 0.83 & 0.467 & 3.392 & 1418.7 & 297.9 & 19.6\% / 3.1\% & 0.970--0.993 & 0.735--0.978\\\bottomrule
+\end{tabular}\end{table*}
+
+\begin{figure*}[ht!]
+\centering\includegraphics[width=\textwidth]{fig6.pdf}
+\caption{Empirical identifiability validation on real NASA PCoE 18650 cells (Table~\ref{tab:nasa_cells}). (a) Profile-likelihood scan $\Delta\chi^2(R_\Omega)$ on aged cell B0005 (Cycle 143) exposing the flat voltage-only smooth-fit valley ($0.29\%$--$0.39\%$ V-RMSE across a $4.5\times$ resistance span with $5.17$-log-unit drift in $p_0$) versus the sharp convex BC-Inv minimum at $0.110\,\Omega$. (b) Empirical Jacobian smallest singular value $\sigma_{\min}(J)$ (median and interquartile range across 616 held-out cycles), demonstrating that collinear surface temperature alone ($V+T$) does not fix conditioning whereas BC-Inv lifts $\sigma_{\min}$ by $7.26\times$.}
+\label{fig:nasa_ridge}
+\end{figure*}
+
+\subsection{Aging Trajectories, Unseen EIS Cross-Check, and Real-Cell Noise Stress}
+Across aging, BC-Inv recovers smooth monotonic kinetic attenuation trajectories $p_0(k)$ that track physical capacity fade closely ($\rho_S=0.970$--$0.993$, all $p\le1.4\times10^{-100}$). Those trajectories also correlate strongly with completely unseen AC EIS total impedance $R_e+R_{\mathrm{ct}}$ ($\rho_S=0.735$--$0.978$, all $p\le7.8\times10^{-23}$). On the most severely aged cell (B0006, SOH declining to $58.25\%$; Figure~\ref{fig:nasa_aging}(a)), voltage-only fitting repeatedly clips at the upper box bound and jumps erratically ($\rho_S=0.896$ with SOH, $0.862$ with unseen EIS). By contrast, BC-Inv tracks capacity fade ($\rho_S=0.993$) and rising unseen EIS impedance ($\rho_S=0.978$) with zero boundary collapses and $1.73\times$ lower cycle-to-cycle roughness ($0.0852$ versus $0.1475$). Simultaneously, mean surface thermal error remains $0.64$--$0.95\,^\circ\mathrm{C}$ ($0.827\,^\circ\mathrm{C}$ pooled), transparently quantifying the unmodeled gap between a one-dimensional lumped energy balance and full three-dimensional cylindrical cell physics with reversible entropic heat.
+
+Finally, Table~\ref{tab:nasa_noise} and Figure~\ref{fig:nasa_aging}(b) report a strictly non-circular real-cell noise-stress audit across Early, Mid-life, and Aged cycles of all four NASA cells. The benchmark runs 4 cells $\times$ 3 aging stages $\times$ 10 seeds $=120$ paired trials per noise level $\sigma\in\{0.1\%,0.5\%,1.0\%,2.0\%\}$. Measuring each estimator's noisy kinetic deviation against that same estimator's unperturbed real-cycle optimum directly tests Corollary~\ref{cor:noise} without circular cross-method targets. Across all four noise levels, prior-free BC-Inv cuts perturbation sensitivity by $2.2\times$--$2.9\times$ relative to voltage-only NLS ($p\le7.3\times10^{-10}$). Relative gains reach $1.28\times$--$1.45\times$ over unconstrained multi-sensor NLS ($p\le5.5\times10^{-9}$) and $1.17\times$--$1.24\times$ over cross-validated Tikhonov ridge ($p\le1.3\times10^{-7}$). Matching the BVP findings of Section VII, prior-informed Bayesian Laplace-MAP achieves slightly tighter perturbation dispersion ($0.0061\to0.1651$ versus BC-Inv's $0.0069\to0.1783$) by incorporating informative Gaussian prior precision around early-life parameters.
+
+\begin{table*}[ht!]\centering\footnotesize
+\caption{Non-circular real-cell noise-stress stability across four NASA 18650 cells and three aging stages ($120$ paired trials per noise level). Each estimator's kinetic perturbation error is measured relative to that estimator's own unperturbed real-cycle solution (mean with 95\% bootstrap CI and paired Wilcoxon $p$-value versus BC-Inv).}
+\label{tab:nasa_noise}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{rlrrrr}\toprule
+$\sigma$ & Estimator & Kinetic Pert. Mean & 95\% Bootstrap CI & Total Pert. Mean & $p$ vs. BC-Inv\\\midrule
+0.1\% & V-only NLS & 0.02024 & $[0.01702,\,0.02352]$ & 0.02875 & $7.57\times10^{-16}$\\
+0.1\% & Unconstrained NLS & 0.00880 & $[0.00730,\,0.01056]$ & 0.01269 & $4.90\times10^{-10}$\\
+0.1\% & Tikhonov Ridge (CV) & 0.00811 & $[0.00687,\,0.00957]$ & 0.01171 & $1.28\times10^{-7}$\\
+0.1\% & Bayesian Laplace-MAP & 0.00612 & $[0.00541,\,0.00693]$ & 0.00888 & $4.10\times10^{-3}$\\
+0.1\% & BC-Inv (Proposed) & 0.00689 & $[0.00599,\,0.00786]$ & 0.00999 & --\\\midrule
+0.5\% & V-only NLS & 0.08896 & $[0.07427,\,0.10408]$ & 0.12653 & $7.29\times10^{-10}$\\
+0.5\% & Unconstrained NLS & 0.05212 & $[0.04323,\,0.06229]$ & 0.07516 & $1.69\times10^{-11}$\\
+0.5\% & Tikhonov Ridge (CV) & 0.04752 & $[0.04046,\,0.05521]$ & 0.06865 & $2.01\times10^{-9}$\\
+0.5\% & Bayesian Laplace-MAP & 0.03505 & $[0.03114,\,0.03928]$ & 0.05091 & $3.17\times10^{-4}$\\
+0.5\% & BC-Inv (Proposed) & 0.04031 & $[0.03470,\,0.04639]$ & 0.05834 & --\\\midrule
+1.0\% & V-only NLS & 0.22721 & $[0.18095,\,0.28403]$ & 0.32282 & $6.79\times10^{-13}$\\
+1.0\% & Unconstrained NLS & 0.10668 & $[0.08618,\,0.12825]$ & 0.15352 & $1.63\times10^{-9}$\\
+1.0\% & Tikhonov Ridge (CV) & 0.09461 & $[0.07885,\,0.11034]$ & 0.13643 & $8.62\times10^{-7}$\\
+1.0\% & Bayesian Laplace-MAP & 0.06936 & $[0.06028,\,0.07878]$ & 0.10053 & $1.50\times10^{-5}$\\
+1.0\% & BC-Inv (Proposed) & 0.08130 & $[0.06873,\,0.09378]$ & 0.11746 & --\\\midrule
+2.0\% & V-only NLS & 0.50112 & $[0.40148,\,0.61766]$ & 0.71151 & $3.64\times10^{-12}$\\
+2.0\% & Unconstrained NLS & 0.25921 & $[0.20354,\,0.31871]$ & 0.37264 & $5.47\times10^{-9}$\\
+2.0\% & Tikhonov Ridge (CV) & 0.22144 & $[0.18247,\,0.26502]$ & 0.31921 & $2.91\times10^{-8}$\\
+2.0\% & Bayesian Laplace-MAP & 0.16505 & $[0.14030,\,0.19315]$ & 0.23904 & $7.68\times10^{-3}$\\
+2.0\% & BC-Inv (Proposed) & 0.17825 & $[0.14837,\,0.21221]$ & 0.25784 & --\\\bottomrule
+\end{tabular}\end{table*}
+
+\begin{figure*}[ht!]
+\centering\includegraphics[width=\textwidth]{fig7.pdf}
+\caption{Longitudinal aging tracking and real-cell noise-stress evaluation on NASA 18650 hardware. (a) Cell B0006 kinetic activity $p_0(k)$ across 163 held-out cycles contrasting voltage-only boundary clipping against smooth monotonic BC-Inv tracking ($\rho_{\mathrm{SOH}}=0.993$) plotted alongside completely unseen AC EIS total resistance $R_e+R_{\mathrm{ct}}$ ($\rho_S=0.978$). (b) Non-circular real-cell noise-stress stability across all four cells and three aging stages ($120$ paired trials per noise level, Table~\ref{tab:nasa_noise}).}
+\label{fig:nasa_aging}
+\end{figure*}
+
+\section{Discussion, Limitations, and Conclusion}
+\subsection{Synthesis of Theory, Baselines, and Hardware Evidence}
+Across analytical proofs, multi-solver boundary-value simulations, and 616 real NASA 18650 aging cycles, a unified diagnostic principle emerges: structural measurement access and invariant-admissible branch enforcement play distinct, complementary roles in battery inverse problems. Under scalar voltage access, smooth trajectory fits ($<0.65\%$ voltage error on every measured NASA cycle) coexist with severe Fisher ill-conditioning ($\kappa\approx1419$) and multi-log-unit parameter drift. Simply adding a second sensor channel whose sensitivity aligns with the same overpotential combination ($V+T$ alone) does not remove the ridge. Restoring stable local identifiability requires transverse multi-sensor excitation coupled to the shared-source electro-thermal invariant and monotone branch admissibility.
+
+Equally important are the honest boundaries among modern inverse estimators. At low-to-moderate noise ($\sigma\le1\%$) on well-posed two-channel BVP observations, all full-rank methods achieve virtually identical RMSE, proving that sensor geometry rather than optimization sophistication drives identifiability. At high noise ($\sigma=2\%$) and on real noisy cycling traces, prior-informed Bayesian MAP estimation slightly narrows variance when priors align with nominal regimes. By contrast, prior-free BC-Inv eliminates inadmissible branch excursions ($0\%$ violations) and avoids prior-shrinkage bias on shifted out-of-distribution states.
+
+\subsection{Limitations}
+Important physical and mathematical gaps remain explicit. First, the analytical boundary-value theorems govern a one-dimensional steady coupled slab with fixed mixed boundary conditions and two spatial kinetic coefficients. Global branch uniqueness across arbitrary mixed-boundary folds is not established. Second, mapping the real NASA 18650 cycles relies on a reduced lumped electro-thermal discharge balance calibrated from Cycles 1--5 without spatially resolved internal electrode concentration measurements, entropic heat curves, or three-dimensional radial core-to-surface heat diffusion. That structural simplification directly accounts for the observed $0.64$--$0.95\,^\circ\mathrm{C}$ mean thermal residual and the residual $11.0\%$ boundary hits on cell B0007 at late life. Third, all tested NASA cells operate under constant $2\,\mathrm{A}$ discharge at $24\,^\circ\mathrm{C}$ ambient temperature. Dynamic drive-cycle currents and sub-zero thermal regimes remain open directions for future multi-physics identifiability testing.
+
+\subsection{Conclusion}
+An exact affine concentration--temperature invariant, a conditional monotone branch-uniqueness theorem, and a two-channel local rank certificate rigorously separate structural observability from regression smoothness in nonlinear battery inverse models. Independent three-solver verification ($8.55\times10^{-13}$ max difference), five-estimator noise-stress benchmarks, and 616 held-out aging cycles across four real NASA 18650 lithium-ion cells confirm that transverse sensing with branch-constrained invariant estimation restores empirical Fisher conditioning ($7.26\times$ gain in $\sigmin$). The method removes flat profile-likelihood ridges, eliminates high-noise branch violations without prior shrinkage bias, and tracks unseen electrochemical impedance degradation across cell life.
+
+\section*{Declarations}
+\subsection*{Authors' contributions}
+Nguyen Minh Tuan: Conceptualization, Mathematical Analysis, Supervision, Writing -- review and editing. Bui Phi Hung: Methodology, Software, Experiments, Data Curation, Validation, Visualization, Writing -- original draft.
+
+\subsection*{Availability of data and materials}
+All simulation scripts, NASA dataset download and cryptographic verification manifests, processed experimental outputs, and vector figure generation pipelines supporting this study are publicly available at \url{https://github.com/Thien-y1502/battery-kinetic-identif-artifact}. The raw lithium-ion cycling files originate from the public NASA Ames Prognostics Center of Excellence Battery Data Set \cite{saha2007nasa}.
+
+\subsection*{Competing interests}
+The authors confirm no competing interests.
+
+\subsection*{Funding}
+Not applicable.
+
+\subsection*{Ethics approval and consent to participate}
+Not applicable.
+
+\subsection*{Acknowledgments}
+The authors thank the anonymous reviewers for constructive advice and helpful discussions.
+
+\begin{thebibliography}{99}
+
+\bibitem{aiello2025} A. Trivella, S. Radrizzani, M. Corno, and S. M. Savaresi, ``Joint non-invasive identification of an electrochemical and thermal model for an ultra high-power Li-ion pouch cell,'' Control Engineering Practice, vol. 156, Art. no. 106228, Mar. 2025, doi: 10.1016/j.conengprac.2024.106228.
+
+\bibitem{chen2025} J. Chen, S. P. Mattus, W. Cao, D. U. Sauer, and W. Li, ``Global sensitivity analysis towards non-invasive parameterization of the electrochemical-thermal model for lithium-ion batteries,'' Advances in Applied Energy, vol. 18, Art. no. 100221, Jun. 2025, doi: 10.1016/j.adapen.2025.100221.
+
+\bibitem{pineapple2026} K. Pugalenthi et al., ``PINEAPPLE: Physics-informed neuro-evolution algorithm for prognostic parameter inference in lithium-ion battery electrodes,'' Journal of Energy Storage, vol. 153, Art. no. 120944, Apr. 2026, doi: 10.1016/j.est.2026.120944.
+
+\bibitem{li2026battery} Z. Li, J. Li, Z. Luo, Y. Zhang, N. Lin, and Q. Zhang, ``An Electrochemical Parameter Identification Method for Power Batteries Based on an Improved Physics-Informed Neural Network,'' Journal of The Electrochemical Society, vol. 173, no. 12, Art. no. 120513, Jun. 2026, doi: 10.1149/1945-7111/ae6e21.
+
+\bibitem{ramkrishna2025} D. Ramkrishna and K. S. Gandhi, ``Solution of boundary value problems for batteries: Operator-theoretic methods,'' AIChE Journal, vol. 71, no. 7, Art. no. e18816, Jul. 2025, doi: 10.1002/aic.18816.
+
+\bibitem{dpinn2026} H. Wang and H. Zhao, ``Differentiable physics information neural network with equivalent circuit model constraints for lithium-ion battery parameter identification,'' Journal of Energy Storage, vol. 155, Art. no. 121685, Apr. 2026, doi: 10.1016/j.est.2026.121685.
+
+\bibitem{lin2026} Y. Lin, X. Wang, L. Kang, D. Xie, and L. Wang, ``A parameter-generalizable PINN framework with Feature-wise Linear Modulation for lithium-ion battery electrochemical modeling,'' Electrochimica Acta, vol. 562, Art. no. 148709, Jun. 2026, doi: 10.1016/j.electacta.2026.148709.
+
+\bibitem{saha2007nasa} B. Saha and K. Goebel, ``Battery Data Set,'' NASA Ames Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA, 2007. Available: \url{https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/}
+
+\bibitem{saha2009tim} B. Saha, K. Goebel, S. Poll, and J. Christophersen, ``Prognostics Methods for Battery Health Monitoring Using a Bayesian Framework,'' IEEE Transactions on Instrumentation and Measurement, vol. 58, no. 2, pp. 291--296, Feb. 2009, doi: 10.1109/tim.2008.2005965.
+
+\bibitem{doyle1993} M. Doyle, T. F. Fuller, and J. Newman, ``Modeling of Galvanostatic Charge and Discharge of the Lithium/Polymer/Insertion Cell,'' Journal of The Electrochemical Society, vol. 140, no. 6, pp. 1526--1533, Jun. 1993, doi: 10.1149/1.2221597.
+
+\bibitem{santhanagopalan2006} S. Santhanagopalan, Q. Guo, P. Ramadass, and R. E. White, ``Review of models for predicting the cycling performance of lithium ion batteries,'' Journal of Power Sources, vol. 156, no. 2, pp. 620--628, Jun. 2006, doi: 10.1016/j.jpowsour.2005.05.070.
+
+\bibitem{marquis2019} S. G. Marquis, V. Sulzer, R. Timms, C. P. Please, and S. J. Chapman, ``An Asymptotic Derivation of a Single Particle Model with Electrolyte,'' Journal of The Electrochemical Society, vol. 166, no. 15, pp. A3693--A3706, 2019, doi: 10.1149/2.0341915jes.
+
+\bibitem{haridasan2026} B. Haridasan, P. Selvaraj, and R. K. Velamati, ``A Physics-Informed Parameter Transfer Framework Between DFN and NTGK Models for Lithium-Ion Cells,'' Energies, vol. 19, no. 10, p. 2422, May 2026, doi: 10.3390/en19102422.
+
+\bibitem{forman2012} J. C. Forman, S. J. Moura, J. L. Stein, and H. K. Fathy, ``Genetic identification and fisher identifiability analysis of the Doyle--Fuller--Newman model from experimental cycling of a LiFePO4 cell,'' Journal of Power Sources, vol. 210, pp. 263--275, Jul. 2012, doi: 10.1016/j.jpowsour.2012.03.009.
+
+\bibitem{moura2017} S. J. Moura, F. B. Argomedo, R. Klein, A. Mirtabatabaei, and M. Krstic, ``Battery State Estimation for a Single Particle Model With Electrolyte Dynamics,'' IEEE Transactions on Control Systems Technology, vol. 25, no. 2, pp. 453--468, Mar. 2017, doi: 10.1109/tcst.2016.2571663.
+
+\bibitem{bizeray2019} A. M. Bizeray, J.-H. Kim, S. R. Duncan, and D. A. Howey, ``Identifiability and Parameter Estimation of the Single Particle Lithium-Ion Battery Model,'' IEEE Transactions on Control Systems Technology, vol. 27, no. 5, pp. 1862--1877, Sep. 2019, doi: 10.1109/tcst.2018.2838097.
+
+\bibitem{fub2025} R. Sok and J. Kusaka, ``Global sensitivity analysis on parameter identifications of electrochemical Li-ion cell model using transient test data scaled from battery electric vehicle experiments,'' Future Batteries, vol. 7, Art. no. 100085, Sep. 2025, doi: 10.1016/j.fub.2025.100085.
+
+\bibitem{xu2026} Z. Xu, Y. Wang, T. Chen, H. Zhang, T. Dong, and P. Lund, ``The global sensitivity analysis and multi-objective parameter optimization of the coupled electrochemical-thermal battery model,'' Journal of Energy Storage, vol. 153, Art. no. 120926, Apr. 2026, doi: 10.1016/j.est.2026.120926.
+
+\bibitem{jang2026} Y. S. Jang, Y. Kim, and J. Kim, ``State-of-charge estimation of batteries using parameterized physics-informed neural networks,'' Journal of Energy Storage, vol. 165, Art. no. 122235, Jul. 2026, doi: 10.1016/j.est.2026.122235.
+
+\bibitem{applied2026} W. Li et al., ``Physical information mining from three-representative voltage curves for high-fidelity digital modeling of lithium-ion batteries,'' Applied Energy, vol. 420, Art. no. 128202, Oct. 2026, doi: 10.1016/j.apenergy.2026.128202.
+
+\bibitem{dong2025} J. Dong, D. Dan, Y. Zhao, and M. Wei, ``A novel hierarchical parameter identification method for electrochemical-thermal model of Li-ion battery,'' Journal of Energy Storage, vol. 120, Art. no. 116410, Jun. 2025, doi: 10.1016/j.est.2025.116410.
+
+\bibitem{yuensm2025} H. Yu, Z. Zhang, H. Zhang, and S. Yang, ``Non-destructive and rapid parameter identification of a simplified electrochemical model for lithium-ion batteries via multi-step and physical-informed methods,'' Energy Storage Materials, vol. 79, Art. no. 104346, Jun. 2025, doi: 10.1016/j.ensm.2025.104346.
+
+\bibitem{sun2025} J. Sun, Y. Liu, and J. Kainz, ``A comparative study of parameter identification methods for equivalent circuit models for lithium-ion batteries and their application to state of health estimation,'' Journal of Energy Storage, vol. 114, Art. no. 115707, Apr. 2025, doi: 10.1016/j.est.2025.115707.
+
+\bibitem{energy2025} W. Liu, J. Teh, and B. Alharbi, ``An asynchronous electro-thermal coupling modeling method of lithium-ion batteries under dynamic operating conditions,'' Energy, vol. 324, Art. no. 135890, Jun. 2025, doi: 10.1016/j.energy.2025.135890.
+
+\bibitem{dou2025} W. Dou, Y. Yang, and X. Cui, ``A Novel Parameter Identification Method for SOC Estimation of Lithium-Ion Batteries based on Spatiotemporal Coupling Strategy,'' Journal of The Electrochemical Society, vol. 172, no. 8, Art. no. 080518, Jul. 2025, doi: 10.1149/1945-7111/adf9d1.
+
+\bibitem{chang2026} C. Chang, X. Ye, X. Li, A. Tian, F. Mei, and J. Jiang, ``Lithium-ion battery electrochemical-thermal-mechanical-impedance coupling model and voltage-impedance dual-objective parameter identification method,'' Journal of Energy Storage, vol. 152, Art. no. 120748, Mar. 2026, doi: 10.1016/j.est.2026.120748.
+
+\bibitem{ge2026} F. Ge, Y. Chen, and Z. Zuo, ``Internal Temperature Estimation of Pouch-Type Lithium-Ion Battery by a 2-D Semilinear PDE Model With Space-Dependent Diffusivity,'' IEEE Transactions on Cybernetics, vol. 56, no. 9, pp. 5075--5084, Sep. 2026, doi: 10.1109/tcyb.2026.3683396.
+
+\bibitem{multiphy2026} Q. Wang et al., ``Data-driven parameter identification of a multi-physics coupled battery model with physics-constrained data synthesis,'' Journal of Energy Storage, vol. 157, Art. no. 121784, May 2026, doi: 10.1016/j.est.2026.121784.
+
+\bibitem{engl1996} H. W. Engl, M. Hanke, and A. Neubauer, Regularization of Inverse Problems. Dordrecht, Netherlands: Springer, 1996, doi: 10.1007/978-94-009-1740-8.
+
+\bibitem{kaipio2005} J. P. Kaipio and E. Somersalo, Statistical and Computational Inverse Problems. New York, NY: Springer New York, 2005, doi: 10.1007/b138659.
+
+\bibitem{tarantola2005} A. Tarantola, Inverse Problem Theory and Methods for Model Parameter Estimation. Philadelphia, PA: Society for Industrial and Applied Mathematics, 2005, doi: 10.1137/1.9780898717921.
+
+\bibitem{ju2026} Y. S. Ju, ``Structural identifiability of constitutive relations from indirect field observations,'' PNAS Nexus, vol. 5, no. 9, Art. no. pgag281, Aug. 2026, doi: 10.1093/pnasnexus/pgag281.
+
+\bibitem{tuanthermal2025} N. M. Tuan, M. S. Alqurashi, A. A. Alderremy, and E. E. Mahmoud, ``Repercussions of concentration and thermal transport of magnetized radiative ternary nanofluid over spinning sphere: Three neural layers modeling,'' Journal of Radiation Research and Applied Sciences, vol. 18, no. 2, Art. no. 101508, Jun. 2025, doi: 10.1016/j.jrras.2025.101508.
+
+\bibitem{tuanzamp2025} N. M. Tuan and P. Meesad, ``New solutions of sixth-order benney--luke equation using bilinear neural network method,'' Zeitschrift f\"{u}r angewandte Mathematik und Physik, vol. 76, no. 4, Art. no. 133, Aug. 2025, doi: 10.1007/s00033-025-02516-8.
+
+\bibitem{tuan2026slotguard} N. M. Tuan, P. Meesad, B. P. Hung, and M. Maliyaem, ``SLOT-GUARD-LRU: A Smoothing-Aware Page Replacement Policy for Heterogeneous Slot-Based Caches,'' in Proceedings of the 22nd International Conference on Computing and Information Technology (IC2IT2026), Lecture Notes in Networks and Systems, S. Sodsee, P. Meesad, W. Jitsakul, and S. Tangwannawit, Eds. Cham, Switzerland: Springer Nature Switzerland, 2026, pp. 88--98, doi: \href{https://doi.org/10.1007/978-3-032-28048-0_9}{10.1007/978-3-032-28048-0\_9}.
+
+\bibitem{tuan2026fedpuc} N. M. Tuan and B. P. Hung, ``FedPUC: Support-Adaptive Perturbed Summary Communication for Model-Heterogeneous Federated Learning,'' in 2026 10th International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC), Kirtipur, Nepal, Sep. 2026, pp. 798--803, doi: 10.1109/i-smac70384.2026.11747489.
+
+\bibitem{tuan2026failure} N. M. Tuan and B. P. Hung, ``Failure boundaries of a rigid wave prior in operator learning: a controlled study of retarded--dispersion attention,'' Machine Learning for Computational Science and Engineering, vol. 2, no. 2, Art. no. 65, Dec. 2026, doi: 10.1007/s44379-026-00111-w.
+
+\bibitem{virtanen2020} P. Virtanen et al., ``SciPy 1.0: fundamental algorithms for scientific computing in Python,'' Nature Methods, vol. 17, no. 3, pp. 261--272, Mar. 2020, doi: 10.1038/s41592-019-0686-2.
+
+\bibitem{nocedal2006} J. Nocedal and S. J. Wright, Numerical Optimization. New York, NY: Springer New York, 2006, doi: 10.1007/978-0-387-40065-5.
+
+\end{thebibliography}
+
+\end{document}

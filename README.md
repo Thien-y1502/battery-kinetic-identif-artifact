@@ -2,6 +2,15 @@
 
 **Public Reproducibility Code, Benchmark Data, Real NASA 18650 Aging Validation, and Publication Figure Artifact**
 
+## Quick CPU Start (scikit-learn / NumPy / SciPy — No PyTorch Required)
+
+Verify the 616-cycle NASA PCoE Fisher conditioning gains (`7.26x` median $\sigma_{\min}$ gain, `4.76x` condition-number reduction), unseen SOH/EIS Spearman correlations, 5-fold cross-validated `scikit-learn` SOH recovery (`Ridge`, `MLPRegressor`) and bound-hit diagnostics (`LogisticRegression`), and coupled BVP noise-stress tables into `outputs_cpu/`:
+
+```bash
+pip install -r requirements_cpu.txt
+python run_sklearn_repro.py
+```
+
 ## Q1 Upgrade Artifact (`q1_upgrade/`)
 
 The `q1_upgrade/` directory extends the original baseline artifact with two new empirical validation pillars and rebuilt full-width (`7.16 in`) 100% vector publication figures (`fig1.pdf`--`fig7.pdf`):
