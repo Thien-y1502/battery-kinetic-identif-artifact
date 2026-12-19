@@ -101,12 +101,15 @@ def require_file(path: Path) -> Path:
     return path
 
 
-def save_and_verify_vector(fig: plt.Figure, stem: str) -> None:
+def save_and_verify_vector(fig: plt.Figure, stem: str, fixed_width: bool = True) -> None:
     pdf_path = FIG_DIR / f"{stem}.pdf"
     png_path = PREV_DIR / f"{stem}.png"
     ol_pdf = OVERLEAF_DIR / f"{stem}.pdf"
 
-    fig.savefig(pdf_path, format="pdf", bbox_inches="tight", pad_inches=0.05)
+    if fixed_width:
+        fig.savefig(pdf_path, format="pdf")
+    else:
+        fig.savefig(pdf_path, format="pdf", bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
 
     # Verify PDF is strictly 100% vector (imgs == 0) and render crisp 220-DPI preview
@@ -151,7 +154,7 @@ def build_fig1() -> None:
 
     # Top row: 3 graphic-rich domain-glyph panels (actual computed physics!)
     # Bottom row: Orthogonal 3-stage verification pipeline bar linking Theory -> BVP -> NASA 18650
-    gs_top = fig.add_gridspec(1, 3, left=0.055, right=0.985, top=0.90, bottom=0.35, wspace=0.32)
+    gs_top = fig.add_gridspec(1, 3, left=0.032, right=0.985, top=0.90, bottom=0.35, wspace=0.34)
 
     # --- Panel (a): Real Coupled Li-Ion Electrode Slab Cross-Section Glyph ---
     ax1 = fig.add_subplot(gs_top[0, 0])
@@ -186,7 +189,7 @@ def build_fig1() -> None:
     ax1.annotate(r"$V(\mathbf{p})$", xy=(0.0, c_norm[0]), xytext=(0.24, 0.94),
                  fontsize=8.6, color=OI["blue"], fontweight="bold",
                  arrowprops=dict(arrowstyle="-|>", color=OI["blue"], lw=0.9))
-    ax1.annotate(r"$\theta(x_s)$", xy=(xs_pos, th_xs_norm), xytext=(0.40, 0.25),
+    ax1.annotate(r"$\theta(x_s)$", xy=(xs_pos, th_xs_norm), xytext=(0.64, 0.14),
                  fontsize=8.6, color=OI["orange"], fontweight="bold",
                  arrowprops=dict(arrowstyle="-|>", color=OI["orange"], lw=0.9))
 
@@ -220,7 +223,9 @@ def build_fig1() -> None:
     ax2.annotate("Tested\n" + r"$c \leq 1.98$", xy=(3.5, 0.16), xytext=(17.0, 0.14),
                  fontsize=7.8, color=OI["blue"], fontweight="bold",
                  arrowprops=dict(arrowstyle="-|>", color=OI["blue"], lw=0.9))
-    ax2.text(50.0, 1.04, r"$(\gamma\lambda)^{-1}=50$", ha="center", va="bottom", fontsize=8.0, color=OI["orange"], fontweight="bold")
+    ax2.text(50.0, 1.04, r"$(\gamma\lambda)^{-1}=50$", ha="center", va="bottom", fontsize=8.0,
+             color=OI["orange"], fontweight="bold",
+             bbox=dict(boxstyle="square,pad=0.14", fc="white", ec="none", alpha=1.0), zorder=5)
 
     ax2.set_xlim(0.0, 95.0)
     ax2.set_ylim(0.0, 1.20)
@@ -381,8 +386,8 @@ def build_fig3() -> None:
     df_ood = pd.read_csv(require_file(RES_DIR / "frozen_ood_pooled.csv"))
     df_bt = pd.read_csv(require_file(RES_DIR / "frozen_ood_by_truth.csv"))
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(W_FULL, 3.05), gridspec_kw={"width_ratios": [1.0, 1.0, 1.15]})
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.80, bottom=0.19, wspace=0.34)
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(W_FULL, 2.70), gridspec_kw={"width_ratios": [1.0, 1.0, 1.15]})
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.81, bottom=0.21, wspace=0.34)
 
     short_names = ["Nonlin.\n(V,T)", "Loc.-Lin.\n(V,T)", "V-only\nRidge"]
     colors = [OI["blue"], OI["green"], OI["orange"]]
@@ -443,8 +448,8 @@ def build_fig3() -> None:
 # =============================================================================
 def build_fig4() -> None:
     configure_rc()
-    fig, (axL, axR) = plt.subplots(1, 2, figsize=(W_FULL, 3.30))
-    fig.subplots_adjust(left=0.05, right=0.98, top=0.87, bottom=0.14, wspace=0.18)
+    fig, (axL, axR) = plt.subplots(1, 2, figsize=(W_FULL, 2.72))
+    fig.subplots_adjust(left=0.05, right=0.968, top=0.87, bottom=0.16, wspace=0.18)
 
     # Compute exact Jacobian vectors at nominal p* = (-0.20, 0.10)
     J_nom, smin_nom, cond_nom = bvp_mod.compute_bvp_jacobian(np.array([-0.20, 0.10]))
@@ -517,7 +522,7 @@ def build_fig4() -> None:
     axR.set_yticks([])
     axR.set_xlabel(r"Parameter perturbation $\delta p_0$")
     axR.set_ylabel(r"Parameter perturbation $\delta p_1$")
-    axR.set_title("(b) Transverse Paired-Sensor Certificate (Thm. 2 & Prop. 3)", pad=8)
+    axR.set_title("(b) Transverse Certificate (Thm. 2 & Prop. 3)", pad=8, fontsize=9.6)
 
     save_and_verify_vector(fig, "fig4")
 
@@ -529,8 +534,8 @@ def build_fig5() -> None:
     configure_rc()
     df = pd.read_csv(require_file(RES_DIR / "bvp_modern_baselines_summary.csv"))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(W_FULL, 3.25), gridspec_kw={"width_ratios": [1.10, 1.02]})
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.86, bottom=0.18, wspace=0.28)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(W_FULL, 2.90), gridspec_kw={"width_ratios": [1.10, 1.02]})
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.86, bottom=0.19, wspace=0.28)
 
     specs = [
         ("V-only Ridge", "V-only Ridge (Rank 1)", OI["orange"], "^", "--"),
@@ -583,14 +588,14 @@ def build_fig5() -> None:
 
     # Print exact bar values & branch violation annotations
     for i, (_, r) in enumerate(sub2.iterrows()):
-        ax2.text(i - bw / 2, r["pooled_rmse"] + 0.004, f"{r['pooled_rmse']:.3f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=OI["blue"])
-        ax2.text(i + bw / 2, r["ood_shifted_rmse"] + 0.004, f"{r['ood_shifted_rmse']:.3f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=OI["green"])
+        ax2.text(i - bw * 0.58, r["pooled_rmse"] + 0.004, f"{r['pooled_rmse']:.3f}", ha="center", va="bottom", fontsize=6.5, fontweight="bold", color=OI["blue"])
+        ax2.text(i + bw * 0.58, r["ood_shifted_rmse"] + 0.004, f"{r['ood_shifted_rmse']:.3f}", ha="center", va="bottom", fontsize=6.5, fontweight="bold", color=OI["green"])
         if r["branch_violation_pct"] > 0:
-            ax2.text(i, r["pooled_rmse"] + 0.022, f"{r['branch_violation_pct']:.0f}% viol.", ha="center", va="bottom", fontsize=6.9, color=OI["orange"], fontweight="bold")
+            ax2.text(i, r["pooled_rmse"] + 0.024, f"{r['branch_violation_pct']:.0f}% viol.", ha="center", va="bottom", fontsize=6.8, color=OI["orange"], fontweight="bold")
         elif r["method"] == "Branch-Constrained + Invariant":
-            ax2.text(i, r["pooled_rmse"] + 0.022, "0% viol.", ha="center", va="bottom", fontsize=7.0, color=OI["green"], fontweight="bold")
+            ax2.text(i, r["pooled_rmse"] + 0.024, "0% viol.", ha="center", va="bottom", fontsize=6.9, color=OI["green"], fontweight="bold")
         elif r["method"] == "Bayesian MCMC-MAP":
-            ax2.text(i, r["pooled_rmse"] + 0.022, "88% CI", ha="center", va="bottom", fontsize=7.0, color=OI["blue"], fontweight="bold")
+            ax2.text(i, r["pooled_rmse"] + 0.024, "88% CI", ha="center", va="bottom", fontsize=6.9, color=OI["blue"], fontweight="bold")
 
     ax2.set_xticks(xp)
     ax2.set_xticklabels(short_l, fontsize=7.9)
@@ -612,8 +617,8 @@ def build_fig6() -> None:
     df_all = pd.read_csv(require_file(RES_DIR / "nasa_all_cycles_identifiability.csv"))
     df_p5 = df_prof[df_prof["cell"] == "B0005"].sort_values("R_om")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(W_FULL, 3.35), gridspec_kw={"width_ratios": [1.08, 1.0]})
-    fig.subplots_adjust(left=0.085, right=0.975, top=0.83, bottom=0.17, wspace=0.36)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(W_FULL, 3.00), gridspec_kw={"width_ratios": [1.08, 1.0]})
+    fig.subplots_adjust(left=0.085, right=0.975, top=0.83, bottom=0.18, wspace=0.36)
 
     # --- Panel (a): Real NASA B0005 Cycle 143 Profile-Likelihood Valley ---
     mask = df_p5["R_om"] <= 0.195
